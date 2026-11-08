@@ -230,7 +230,7 @@ prune_obsolete() {
         pruned=$((pruned + 1))
         if [[ "$dry" == 1 ]]; then echo "  obsolete $f"; continue; fi
         [[ "$f" == .config/systemd/user/* ]] && { systemctl --user disable --now "${f##*/}" >/dev/null 2>&1 || true; }
-        [[ "$f" == *waybar* ]] && { pkill -x waybar 2>/dev/null || true; }
+        [[ "$f" == *waybar* ]] && { systemctl --user disable --now waybar.service >/dev/null 2>&1 || true; pkill -x waybar 2>/dev/null || true; }
         mkdir -p "$backup/$(dirname "$f")"
         mv "$HOME/$f" "$backup/$f"
         echo "  removed  $f"
