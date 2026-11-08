@@ -73,3 +73,5 @@ add-zsh-hook preexec __rice_sync_cli_theme_env
 
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
