@@ -94,7 +94,7 @@ EXTRAS=(
 )
 
 NOT_DEPLOYED=(.gitignore .stow-local-ignore README.md install.sh CLAUDE.md .gitconfig
-    .githooks .local/bin/theme-modules/.shellcheckrc tests)
+    .githooks .github .qmllint.ini .local/bin/theme-modules/.shellcheckrc tests)
 
 need_sudo() {
     [[ -n "${SUDO_KEEPALIVE:-}" ]] && return 0

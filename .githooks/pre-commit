@@ -4,6 +4,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 fail=0
 shell=()
+py=()
 qml=()
 niri=0
 while IFS= read -r f; do
@@ -12,12 +13,19 @@ while IFS= read -r f; do
         .config/niri/*.kdl) niri=1 ;;
         *.qml) qml+=("$f") ;;
         *.sh) shell+=("$f") ;;
-        *) head -n1 "$f" | grep -qE '^#!.*\b(ba)?sh\b' && shell+=("$f") ;;
+        *.py) py+=("$f") ;;
+        *)
+            shebang=$(head -n1 "$f" 2>/dev/null)
+            if grep -qE '^#!.*\b(ba)?sh\b' <<<"$shebang"; then shell+=("$f")
+            elif grep -qE '^#!.*python' <<<"$shebang"; then py+=("$f"); fi ;;
     esac
-done < <(git diff --cached --name-only --diff-filter=ACMR)
+done < <(if [[ -n ${ALL:-} ]]; then git ls-files; else git diff --cached --name-only --diff-filter=ACMR; fi)
 
 if [[ ${#shell[@]} -gt 0 ]] && command -v shellcheck >/dev/null; then
     shellcheck -S warning "${shell[@]}" || fail=1
+fi
+if [[ ${#py[@]} -gt 0 ]] && command -v ruff >/dev/null; then
+    ruff check --no-cache --select E9,F "${py[@]}" || fail=1
 fi
 QMLLINT=/usr/lib/qt6/bin/qmllint
 if [[ ${#qml[@]} -gt 0 && -x $QMLLINT ]]; then
