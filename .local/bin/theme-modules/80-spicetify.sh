@@ -32,7 +32,7 @@ warn_mismatch() {
     [[ "$(cat "$flag" 2>/dev/null)" == "$(date +%F)" ]] && return 0
     date +%F >"$flag"
     notify-send -a Spicetify "Spotify colours are not updating" \
-        "Spotify was updated. Reinstall it (paru -S spotify), then run: spicetify backup apply" 2>/dev/null || true
+        "Spotify was updated. Run: paru -S spotify && sudo chmod -R a+wr /opt/spotify && spicetify backup apply" 2>/dev/null || true
 }
 
 SPOTIFY_SEL='.[] | select(.app_id | test("^spotify$"; "i"))'
