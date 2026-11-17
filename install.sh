@@ -70,6 +70,7 @@ PKGS=(
     thunar-volman
     xfce4-settings
     gvfs
+    udisks2
     tumbler
     ffmpegthumbnailer
     poppler-glib
