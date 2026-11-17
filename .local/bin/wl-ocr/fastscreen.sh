@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -uo pipefail
 TMP_IMG="$(mktemp --suffix=.png)"
 trap 'rm -f "$TMP_IMG"' EXIT
 

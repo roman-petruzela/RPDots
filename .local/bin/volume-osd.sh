@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 RP_AUDIO=rp-audio
 
 case "${1:-up}" in

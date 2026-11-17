@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -uo pipefail
 action="${1:-up}"
 
 case "$action" in

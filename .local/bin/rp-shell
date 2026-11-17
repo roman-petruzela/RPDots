@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -uo pipefail
 sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rp-shell.sock"
 if [[ -S "$sock" ]] && command -v socat >/dev/null 2>&1 \
     && printf '%s\n' "$*" | socat -t 0.5 - "UNIX-CONNECT:$sock" 2>/dev/null; then

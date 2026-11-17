@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -uo pipefail
 flag="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rp-locked"
 [[ -e "$flag" ]] && exit 0
 if "$HOME/.local/bin/rp-shell" lock lock 2>/dev/null; then
