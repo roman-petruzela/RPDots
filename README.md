@@ -25,14 +25,17 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-Run the installer as a regular user; it requests sudo once. It performs a full system upgrade, installs the packages (AUR via paru, installed if missing), deploys the configuration to `$HOME` and backs up any file it replaces to `~/.cache/niri-rice/deploy-backup/`.
+Run the installer as a regular user. Choose *Install everything*: it asks all its questions up front, then runs unattended with a single sudo prompt. It performs a full system upgrade, installs the packages (AUR via paru, installed if missing), deploys the configuration to `$HOME` and backs up any file it replaces to `~/.cache/niri-rice/deploy-backup/`.
+
+`./install.sh update` pulls the repo and merges new configs without touching your edits.
 
 Log in with `niri-session` or through a display manager. The theme is generated on first login from the first image in `~/Pictures`, or from a default gradient.
 
 ### Optional system components
 
-Available from the installer's *System integration* option:
+Offered by the installer (each can be declined):
 
+- **Password once per update**: polkit rule so `pkexec pacman` (Settings → Updates) asks once per run, not once per package. The authorization lasts 5 minutes, so a long AUR build can trigger one more prompt.
 - **Power profiles** (`rp-power`): CPU, GPU and animation profiles, switched automatically on AC plug/unplug.
 - **Login screen** (`rp-greeter`): replaces the current display manager with greetd. Revert with `~/.local/share/rp-greeter/install.sh --revert`.
 - **LightDM theme** (`rp-lightdm-sync`): offered when LightDM is installed.
