@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $EUID -eq 0 ]]; then
-    echo "error: run as a regular user; the installer calls sudo itself" >&2
-    exit 1
+if [[ -t 1 ]]; then
+    BOLD=$'\e[1m' DIM=$'\e[2m' RED=$'\e[31m' GRN=$'\e[32m' YLW=$'\e[33m' CYN=$'\e[36m' RST=$'\e[0m'
+else
+    BOLD="" DIM="" RED="" GRN="" YLW="" CYN="" RST=""
 fi
+STEP_N=0 STEP_T=0
+step() {
+    local n=""
+    if (( STEP_T )); then STEP_N=$((STEP_N + 1)); n="[$STEP_N/$STEP_T] "; fi
+    printf '\n%s==> %s%s%s\n' "$BOLD$CYN" "$n" "$*" "$RST"
+}
+info() { printf '  %s•%s %s\n' "$DIM" "$RST" "$*"; }
+good() { printf '  %s✓%s %s\n' "$GRN" "$RST" "$*"; }
+warn() { printf '  %s!%s %s\n' "$YLW" "$RST" "$*" >&2; }
+die() { printf '%serror:%s %s\n' "$RED" "$RST" "$*" >&2; exit 1; }
+
+[[ $EUID -ne 0 ]] || die "run as a regular user; the installer calls sudo itself"
 
 DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/niri-rice"
@@ -98,8 +111,8 @@ NOT_DEPLOYED=(.gitignore .stow-local-ignore README.md install.sh CLAUDE.md .gitc
 
 need_sudo() {
     [[ -n "${SUDO_KEEPALIVE:-}" ]] && return 0
-    echo ":: Root access is required"
-    sudo -v || { echo "error: sudo authentication failed" >&2; exit 1; }
+    info "Root access is needed; enter your password once, it is kept for the whole run"
+    sudo -v || die "sudo authentication failed"
     while kill -0 $$ 2>/dev/null; do sudo -n -v 2>/dev/null || true; sleep 50; done &
     SUDO_KEEPALIVE=$!
     trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
@@ -107,26 +120,68 @@ need_sudo() {
 
 ASSUME_YES=0
 ask() {
-    local reply
-    [[ $ASSUME_YES == 1 ]] && { echo "$1 [y/N] y"; return 0; }
-    read -r -p "$1 [y/N] " reply
-    [[ "$reply" == [yYaA]* ]]
+    local def="${2:-n}" hint="y/N" reply
+    [[ $def == y ]] && hint="Y/n"
+    if [[ $ASSUME_YES == 1 ]]; then printf '  %s?%s %s [%s] y\n' "$BOLD" "$RST" "$1" "$hint"; return 0; fi
+    read -r -p "  ${BOLD}?${RST} $1 [$hint] " reply || reply=""
+    case "$reply" in
+        [yYaA]*) return 0 ;;
+        "") [[ $def == y ]] ;;
+        *) return 1 ;;
+    esac
 }
 
 in_session() {
     [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v niri >/dev/null && niri msg version >/dev/null 2>&1
 }
 
-WANT_EXTRAS=0
-choose_extras() {
-    echo ":: Optional packages (~350 MB):"
-    printf '  %s\n' "${EXTRAS[@]}"
-    ask "Install optional packages?" && WANT_EXTRAS=1
+WANT_EXTRAS=0 SYS_POLKIT=0 SYS_NETWAIT=0 SYS_POWER=0 SYS_LIGHTDM=0 SYS_GREETER=0
+RULE_SRC="$DOTFILES/.local/share/rp-sys/49-rp-pacman.rules"
+RULE_MARK="$STATE_DIR/polkit-rule"
+
+collect_packages() {
+    step "Packages"
+    info "Optional extras (~350 MB): ${EXTRAS[*]}"
+    ask "Install the optional extras?" && WANT_EXTRAS=1
+    return 0
+}
+
+collect_system() {
+    step "System integration"
+    if ask "Ask for the password once per system update, not once per package? (polkit rule)" y; then
+        SYS_POLKIT=1
+    else
+        mkdir -p "$STATE_DIR"; echo skip >"$RULE_MARK"
+    fi
+    if systemctl is-enabled NetworkManager &>/dev/null \
+        && systemctl is-enabled systemd-networkd-wait-online &>/dev/null \
+        && ask "Disable systemd-networkd-wait-online? (NetworkManager is in charge; the wait can delay boot by 2 minutes)" y; then
+        SYS_NETWAIT=1
+    fi
+    ask "Install power profiles (rp-power: CPU, GPU and animation profiles, switched on AC plug)?" y && SYS_POWER=1
+    pacman -Qi lightdm &>/dev/null && ask "Apply the theme to the LightDM greeter?" y && SYS_LIGHTDM=1
+    info "The RPRice login screen replaces the current display manager with greetd"
+    info "Preview: ~/.local/share/rp-greeter/preview.sh, revert: ~/.local/share/rp-greeter/install.sh --revert"
+    ask "Install the RPRice login screen?" && SYS_GREETER=1
+    return 0
+}
+
+show_plan() {
+    local yn=(no yes)
+    step "Summary"
+    info "Packages:           base set, optional extras: ${yn[WANT_EXTRAS]}"
+    info "Configs:            deployed to $HOME (replaced files are backed up)"
+    info "Password once:      ${yn[SYS_POLKIT]}"
+    info "Power profiles:     ${yn[SYS_POWER]}"
+    info "Login screen:       ${yn[SYS_GREETER]}"
+    [[ $SYS_NETWAIT == 1 ]] && info "Disable networkd-wait-online: yes"
+    [[ $SYS_LIGHTDM == 1 ]] && info "LightDM theme:      yes"
+    echo
     return 0
 }
 
 install_packages() {
-    echo ":: Installing packages"
+    step "Installing packages"
     local list=("${PKGS[@]}")
     [[ $WANT_EXTRAS == 1 ]] && list+=("${EXTRAS[@]}")
     sudo pacman -Sy
@@ -137,20 +192,20 @@ install_packages() {
     done
 
     if [[ ${#repo[@]} -gt 0 ]]; then
-        echo " -> Repositories (with full system upgrade): ${repo[*]}"
+        info "Repositories (with full system upgrade): ${repo[*]}"
         sudo pacman -Su --needed --noconfirm "${repo[@]}"
     fi
     if [[ ${#aur[@]} -gt 0 ]]; then
         paru_works || install_paru
         if paru_works; then
-            echo " -> AUR: ${aur[*]}"
+            info "AUR: ${aur[*]}"
             paru -S --needed --noconfirm --skipreview "${aur[@]}" \
-                || echo "warning: some AUR packages failed to install: ${aur[*]}" >&2
+                || warn "some AUR packages failed to install: ${aur[*]}"
         else
-            echo "warning: paru unavailable, skipping AUR packages: ${aur[*]}" >&2
+            warn "paru unavailable, skipping AUR packages: ${aur[*]}"
         fi
     fi
-    [[ ${#repo[@]} -eq 0 && ${#aur[@]} -eq 0 ]] && echo " -> All packages already installed"
+    [[ ${#repo[@]} -eq 0 && ${#aur[@]} -eq 0 ]] && info "All packages already installed"
     install_rp_audio
     set_shell
     return 0
@@ -158,12 +213,12 @@ install_packages() {
 
 install_rp_audio() {
     pacman -Qq rp-audio-git &>/dev/null && return 0
-    echo " -> Building rp-audio"
+    info "Building rp-audio"
     local tmp; tmp="$(mktemp -d)"
     git clone -q --depth 1 https://github.com/roman-petruzela/rp-audio.git "$tmp/rp-audio" \
         && (cd "$tmp/rp-audio" && makepkg -si --noconfirm) \
         && systemctl --user enable rp-audio.service 2>/dev/null \
-        || echo "warning: rp-audio installation failed" >&2
+        || warn "rp-audio installation failed"
     rm -rf "$tmp"
 }
 
@@ -175,19 +230,19 @@ set_shell() {
 paru_works() { paru --version &>/dev/null; }
 
 install_paru() {
-    echo " -> Installing paru"
+    info "Installing paru"
     sudo pacman -S --needed --noconfirm base-devel git
     local tmp pkg; tmp="$(mktemp -d)"
     for pkg in paru-bin paru; do
         if [[ $pkg == paru ]]; then
-            echo " -> paru-bin doesn't run against this pacman, building paru from source"
+            info "paru-bin doesn't run against this pacman, building paru from source"
             sudo pacman -Rns --noconfirm paru-bin paru-bin-debug &>/dev/null || true
         fi
         git clone -q --depth 1 "https://aur.archlinux.org/$pkg.git" "$tmp/$pkg" \
             && (cd "$tmp/$pkg" && makepkg -si --noconfirm) && paru_works && break
     done
     rm -rf "$tmp"
-    paru_works || echo "warning: paru installation failed" >&2
+    paru_works || warn "paru installation failed"
 }
 
 repo_files() {
@@ -237,14 +292,14 @@ prune_obsolete() {
         echo "  removed  $f"
     done < <(git -C "$DOTFILES" log --no-renames --diff-filter=D --name-only --format= | sort -u)
     rm -f "$current"
-    [[ "$dry" == 1 || $pruned -eq 0 ]] || echo " -> $pruned obsolete files moved to $backup"
+    [[ "$dry" == 1 || $pruned -eq 0 ]] || info "$pruned obsolete files moved to $backup"
     return 0
 }
 
 copy_configs() {
     local dry="${1:-0}" f src dst backup="" changed=0 new=0
     [[ "$dry" == 1 ]] || backup="$STATE_DIR/deploy-backup/$(date +%Y%m%d-%H%M%S)"
-    if [[ "$dry" == 1 ]]; then echo ":: Comparing repo with $HOME"; else echo ":: Deploying configs to $HOME"; fi
+    if [[ "$dry" == 1 ]]; then step "Comparing repo with $HOME"; else step "Deploying configs to $HOME"; fi
 
     while IFS= read -r f; do
         src="$DOTFILES/$f"
@@ -270,18 +325,18 @@ copy_configs() {
         cp -p "$src" "$dst"
     done < <(repo_files)
 
-    echo " -> $new new, $changed updated"
-    [[ "$dry" != 1 && $changed -gt 0 ]] && echo " -> Replaced files backed up to $backup"
+    info "$new new, $changed updated"
+    [[ "$dry" != 1 && $changed -gt 0 ]] && info "Replaced files backed up to $backup"
     prune_obsolete "$dry" "${backup:-$STATE_DIR/deploy-backup/$(date +%Y%m%d-%H%M%S)}"
     if [[ "$dry" != 1 && $changed -eq 0 && -n "$backup" ]]; then rmdir -p "$backup" 2>/dev/null || true; fi
     if [[ "$dry" != 1 ]] && command -v niri >/dev/null; then
         niri validate -c "$HOME/.config/niri/config.kdl" >/dev/null 2>&1 \
-            || echo "warning: niri config validation failed" >&2
+            || warn "niri config validation failed"
     fi
 }
 
 stow_configs() {
-    echo ":: Linking configs with stow"
+    step "Linking configs with stow"
     stow --dir="$DOTFILES" --target="$HOME" --restow .
 }
 
@@ -292,11 +347,11 @@ refresh_system() {
         dst="/usr/local/bin/$name-apply"
         [[ -f "$dst" && -f "$src" ]] || continue
         cmp -s "$src" "$dst" && continue
-        echo " -> Updating $dst"
-        sudo install -Dm755 "$src" "$dst" || echo "warning: failed to update $dst" >&2
+        info "Updating $dst"
+        sudo install -Dm755 "$src" "$dst" || warn "failed to update $dst"
     done
     if [[ -d /usr/share/rp-greeter ]] && command -v rp-lightdm-sync-apply >/dev/null; then
-        sudo -n rp-lightdm-sync-apply || echo "warning: login screen sync failed" >&2
+        sudo -n rp-lightdm-sync-apply || warn "login screen sync failed"
     fi
     return 0
 }
@@ -308,66 +363,89 @@ enable_units() {
     done
     command -v cliphist >/dev/null && units+=(cliphist.service)
     systemctl --user daemon-reload 2>/dev/null || return 0
-    systemctl --user enable "${units[@]}" >/dev/null 2>&1 || echo "warning: failed to enable user units" >&2
+    systemctl --user enable "${units[@]}" >/dev/null 2>&1 || warn "failed to enable user units"
     in_session && systemctl --user start cliphist.service >/dev/null 2>&1
     return 0
 }
 
 post_deploy() {
-    echo ":: Configuring session"
+    step "Configuring session"
     enable_units
     refresh_system
 
     command -v ya >/dev/null && ya pkg install >/dev/null 2>&1 || true
 
     if ! in_session; then
-        echo " -> The theme is generated on the first login to niri"
+        info "The theme is generated on the first login to niri"
         return 0
     fi
 
     if [[ ! -f "$HOME/.config/quickshell/Colors.js" ]]; then
-        echo " -> Generating theme"
-        "$HOME/.local/bin/apply-wallpaper-theme.sh" >/dev/null 2>&1 || echo "warning: theme generation failed" >&2
+        info "Generating theme"
+        "$HOME/.local/bin/apply-wallpaper-theme.sh" >/dev/null 2>&1 || warn "theme generation failed"
     fi
 
     systemctl --user try-restart niri-rice-quickshell.service rp-audio.service \
         2>/dev/null || true
-    echo ":: Done"
 }
 
-system_setup() {
-    echo ":: System integration"
-    local share="$HOME/.local/share"
+install_polkit_rule() {
+    local sum; sum="$(sha256sum "$RULE_SRC" | cut -d' ' -f1)"
+    [[ "$(cat "$RULE_MARK" 2>/dev/null)" == "$sum" ]] && return 0
+    need_sudo
+    if sudo install -Dm644 "$RULE_SRC" /etc/polkit-1/rules.d/49-rp-pacman.rules; then
+        mkdir -p "$STATE_DIR"; echo "$sum" >"$RULE_MARK"
+        good "polkit rule installed: one password per update"
+    else
+        warn "polkit rule installation failed"
+    fi
+}
 
-    if ask "Ask for the password once per system update instead of once per package (polkit rule)?"; then
-        sudo install -Dm644 "$DOTFILES/.local/share/rp-sys/49-rp-pacman.rules" /etc/polkit-1/rules.d/49-rp-pacman.rules
+run_system() {
+    local share="$HOME/.local/share"
+    if [[ $SYS_POLKIT == 1 ]]; then install_polkit_rule; fi
+    if [[ $SYS_NETWAIT == 1 ]]; then sudo systemctl disable systemd-networkd-wait-online.service; fi
+    if [[ $SYS_POWER == 1 ]]; then
+        sudo "$share/rp-power/install.sh" || warn "rp-power installation failed"
     fi
-    if systemctl is-enabled NetworkManager &>/dev/null \
-        && systemctl is-enabled systemd-networkd-wait-online &>/dev/null \
-        && ask "Disable systemd-networkd-wait-online? NetworkManager is in charge and the wait can delay boot by 2 minutes."; then
-        sudo systemctl disable systemd-networkd-wait-online.service
-    fi
-    if ask "Install power profiles (rp-power)?"; then
-        sudo "$share/rp-power/install.sh" || echo "warning: rp-power installation failed" >&2
-    fi
-    if pacman -Qi lightdm &>/dev/null && ask "Apply the theme to the LightDM greeter?"; then
+    if [[ $SYS_LIGHTDM == 1 ]]; then
         sudo "$share/rp-lightdm-sync/install.sh" && sudo rp-lightdm-sync-apply \
-            || echo "warning: LightDM theming failed" >&2
+            || warn "LightDM theming failed"
     fi
-    echo " -> The RPRice login screen replaces the current display manager with greetd"
-    echo " -> Preview: $share/rp-greeter/preview.sh, revert: $share/rp-greeter/install.sh --revert"
-    if ask "Install the RPRice login screen?"; then
-        sudo "$share/rp-greeter/install.sh" || echo "warning: login screen installation failed, the current display manager stays" >&2
+    if [[ $SYS_GREETER == 1 ]]; then
+        sudo "$share/rp-greeter/install.sh" || warn "login screen installation failed, the current display manager stays"
     fi
+    return 0
+}
+
+finish() {
+    step "Done"
+    in_session || info "Log in with niri-session or through a display manager; the theme is generated on first login"
+    return 0
+}
+
+full_install() {
+    collect_packages
+    collect_system
+    show_plan
+    ask "Start the installation?" y || exit 0
+    STEP_T=4
+    need_sudo
+    install_packages
+    copy_configs; remember_dotfiles
+    post_deploy
+    step "Applying system integration"; run_system
+    STEP_T=0
+    finish
 }
 
 pull_repo() {
-    git -C "$DOTFILES" rev-parse --is-inside-work-tree &>/dev/null || { echo " -> Not a git checkout, skipping pull"; return 0; }
-    git -C "$DOTFILES" rev-parse --abbrev-ref '@{upstream}' &>/dev/null || { echo " -> No upstream branch, skipping pull"; return 0; }
-    echo ":: Pulling $(git -C "$DOTFILES" rev-parse --abbrev-ref '@{upstream}')"
+    git -C "$DOTFILES" rev-parse --is-inside-work-tree &>/dev/null || { info "Not a git checkout, skipping pull"; return 0; }
+    git -C "$DOTFILES" rev-parse --abbrev-ref '@{upstream}' &>/dev/null || { info "No upstream branch, skipping pull"; return 0; }
+    step "Pulling $(git -C "$DOTFILES" rev-parse --abbrev-ref '@{upstream}')"
     [[ -t 0 ]] || export GIT_TERMINAL_PROMPT=0
     if ! git -C "$DOTFILES" pull --rebase --autostash --quiet; then
-        echo "error: git pull failed; resolve it in $DOTFILES and run ./install.sh update again" >&2
+        die "git pull failed; resolve it in $DOTFILES and run ./install.sh update again"
         exit 1
     fi
 }
@@ -378,7 +456,7 @@ merge_configs() {
     local -a conflicts=()
     backup="$STATE_DIR/deploy-backup/$(date +%Y%m%d-%H%M%S)"
     tmp="$(mktemp -d)"
-    echo ":: Updating configs in $HOME (base ${base:0:7})"
+    step "Updating configs in $HOME (base ${base:0:7})"
 
     while IFS= read -r f; do
         src="$DOTFILES/$f"
@@ -411,10 +489,10 @@ merge_configs() {
     prune_obsolete 0 "$backup"
 
     rm -rf "$tmp"
-    echo " -> $new new, $updated updated, $merged merged with your changes, $kept kept as you changed them"
-    [[ -d "$backup" ]] && echo " -> Previous versions backed up to $backup"
+    info "$new new, $updated updated, $merged merged with your changes, $kept kept as you changed them"
+    [[ -d "$backup" ]] && info "Previous versions backed up to $backup"
     if [[ ${#conflicts[@]} -gt 0 ]]; then
-        echo " -> Your changes conflict with the update; the new version is next to yours as .new:"
+        info "Your changes conflict with the update; the new version is next to yours as .new:"
         printf '      ~/%s.new\n' "${conflicts[@]}"
     fi
     return 0
@@ -426,8 +504,8 @@ update_packages() {
         pacman -T "$pkg" &>/dev/null || missing+=("$pkg")
     done
     [[ ${#missing[@]} -eq 0 ]] && return 0
-    echo ":: Installing new dependencies: ${missing[*]}"
-    "$HOME/.local/bin/rp-sys" install "${missing[@]}" || echo "warning: package installation failed" >&2
+    step "Installing new dependencies: ${missing[*]}"
+    "$HOME/.local/bin/rp-sys" install "${missing[@]}" || warn "package installation failed"
 }
 
 update_units() {
@@ -443,7 +521,7 @@ update_units() {
         done
     done
     if [[ ${#restart[@]} -gt 0 ]]; then
-        systemctl --user try-restart "${restart[@]}" && echo " -> Restarted ${restart[*]}"
+        systemctl --user try-restart "${restart[@]}" && info "Restarted ${restart[*]}"
     fi
     return 0
 }
@@ -463,10 +541,49 @@ run_update() {
     update_packages
     update_units
     refresh_system
+    [[ "$(cat "$RULE_MARK" 2>/dev/null)" == skip ]] || install_polkit_rule
     if command -v niri >/dev/null && ! niri validate -c "$HOME/.config/niri/config.kdl" >/dev/null 2>&1; then
-        echo "warning: niri config validation failed" >&2
+        warn "niri config validation failed"
     fi
-    echo ":: RPDots is up to date ($(git -C "$DOTFILES" log -1 --format='%h %s' 2>/dev/null))"
+    step "RPDots is up to date ($(git -C "$DOTFILES" log -1 --format='%h %s' 2>/dev/null))"
+}
+
+custom_menu() {
+    local c
+    while true; do
+        printf '\n  %s1%s) Packages only\n  %s2%s) Configs only\n  %s3%s) Configs as stow symlinks\n  %s4%s) System integration only\n  %sb%s) Back\n\n' \
+            "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST"
+        read -r -p "  Choose: " c || exit 0
+        case "$c" in
+            1) collect_packages; need_sudo; install_packages; finish; return ;;
+            2) copy_configs; remember_dotfiles; post_deploy; finish; return ;;
+            3) stow_configs; remember_dotfiles; post_deploy; finish; return ;;
+            4) collect_system; need_sudo; step "Applying system integration"; run_system; finish; return ;;
+            b|B) return ;;
+            *) warn "Invalid choice" ;;
+        esac
+    done
+}
+
+main_menu() {
+    local c
+    printf '\n%s  RPDots%s  niri + quickshell rice\n%s  %s%s\n' "$BOLD$CYN" "$RST" "$DIM" "$DOTFILES" "$RST"
+    while true; do
+        printf '\n  %s1%s) Install everything     %spackages, configs, system integration (recommended)%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+        printf '  %s2%s) Update                 %spull the repo, merge new configs and keep your edits%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+        printf '  %s3%s) Preview                %swhat would change in $HOME%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+        printf '  %s4%s) Custom                 %sinstall only a part%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+        printf '  %sq%s) Quit\n\n' "$BOLD" "$RST"
+        read -r -p "  Choose [1]: " c || exit 0
+        case "${c:-1}" in
+            1) full_install; return ;;
+            2) run_update; return ;;
+            3) copy_configs 1; return ;;
+            4) custom_menu; return ;;
+            q|Q) exit 0 ;;
+            *) warn "Invalid choice" ;;
+        esac
+    done
 }
 
 case "${1:-}" in
@@ -474,35 +591,8 @@ case "${1:-}" in
     diff) copy_configs 1; exit 0 ;;
     full)
         [[ "${2:-}" == --yes ]] && ASSUME_YES=1
-        choose_extras; need_sudo; install_packages; copy_configs; remember_dotfiles; post_deploy
-        ask "Run system integration?" && system_setup
+        full_install
         exit 0 ;;
-    "") ;;
+    "") main_menu ;;
     *) echo "usage: ./install.sh [update|diff|full [--yes]]" >&2; exit 2 ;;
 esac
-
-echo "RPDots installer ($DOTFILES)"
-echo
-
-PS3="> "
-select _ in \
-    "Full install" \
-    "Packages only" \
-    "Configs only" \
-    "Preview config changes" \
-    "Configs as stow symlinks" \
-    "System integration" \
-    "Quit"; do
-    case "$REPLY" in
-        1) choose_extras; need_sudo; install_packages; copy_configs; remember_dotfiles; post_deploy
-           echo; ask "Run system integration?" && system_setup
-           break ;;
-        2) choose_extras; need_sudo; install_packages; break ;;
-        3) copy_configs; remember_dotfiles; post_deploy; break ;;
-        4) copy_configs 1; break ;;
-        5) stow_configs; remember_dotfiles; post_deploy; break ;;
-        6) need_sudo; system_setup; break ;;
-        7) exit 0 ;;
-        *) echo "Invalid choice" ;;
-    esac
-done

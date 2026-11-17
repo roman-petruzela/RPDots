@@ -45,6 +45,7 @@ check "greeter niri.kdl valid" niri validate -c /usr/share/rp-greeter/niri.kdl
 check "greeter keyboard follows settings" grep -q 'layout "us"' /usr/share/rp-greeter/niri.kdl
 check "greetd enabled" test -L /etc/systemd/system/display-manager.service
 check "greeter sync runs without password" sudo -n rp-lightdm-sync-apply
+check "polkit rule installed" sudo -n test -f /etc/polkit-1/rules.d/49-rp-pacman.rules
 check "rp-power helper installed" test -x /usr/local/bin/rp-power-apply
 
 echo
