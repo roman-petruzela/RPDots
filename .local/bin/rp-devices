@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""rp-devices — USB devices and removable drives for the bar and Settings.
+
+  rp-devices list            JSON { usb: [...], drives: [...] }
+  rp-devices drives          JSON list of removable drives only
+  rp-devices watch           one JSON line per USB plug/unplug or block change
+  rp-devices mount <dev>     udisksctl mount, prints the mount point
+  rp-devices unmount <dev>   unmount one partition
+  rp-devices eject <disk>    unmount every partition and power the drive off
+  rp-devices open <dev>      mount if needed, then open in the file manager
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+USB = "/sys/bus/usb/devices"
+
+
+def die(msg):
+    print(f"rp-devices: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def run(args):
+    return subprocess.run(args, capture_output=True, text=True)
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def kind(classes, name):
+    if re.search(r"controller|gamepad|joystick", name, re.I):
+        return "gamepad"
+    for c, k in (("08", "storage"), ("0e", "camera"), ("07", "printer"), ("06", "phone"),
+                 ("030101", "keyboard"), ("030102", "mouse"), ("01", "audio"),
+                 ("e0", "bluetooth"), ("03", "input"), ("02", "network")):
+        if any(x.startswith(c) for x in classes):
+            return k
+    return "other"
+
+
+def usb_devices():
+    out = []
+    for d in sorted(os.listdir(USB)):
+        p = f"{USB}/{d}"
+        if ":" in d or d.startswith("usb") or read(f"{p}/bDeviceClass") == "09":
+            continue
+        classes = sorted({read(f"{p}/{i}/bInterfaceClass") + read(f"{p}/{i}/bInterfaceSubClass")
+                          + read(f"{p}/{i}/bInterfaceProtocol")
+                          for i in os.listdir(p) if i.startswith(d + ":")})
+        vendor, product = read(f"{p}/manufacturer"), read(f"{p}/product")
+        vid, pid = read(f"{p}/idVendor"), read(f"{p}/idProduct")
+        name = product or f"{vid}:{pid}"
+        out.append({"port": d, "id": f"{vid}:{pid}", "vendor": vendor, "name": name,
+                    "kind": kind(classes, name), "speed": int(read(f"{p}/speed") or 0)})
+    return out
+
+
+def drives():
+    r = run(["lsblk", "-J", "-b", "-o", "NAME,PATH,LABEL,SIZE,FSTYPE,MOUNTPOINT,RM,HOTPLUG,TRAN,MODEL,VENDOR,TYPE"])
+    if r.returncode:
+        return []
+    out = []
+    for d in json.loads(r.stdout).get("blockdevices", []):
+        if d.get("type") != "disk" or not (d.get("hotplug") or d.get("rm")) or not d.get("size"):
+            continue
+        parts = [c for c in d.get("children", []) if c.get("fstype")] or ([d] if d.get("fstype") else [])
+        name = " ".join(x for x in ((d.get("vendor") or "").strip(), (d.get("model") or "").strip()) if x)
+        out.append({
+            "disk": d["path"], "name": name or d["name"], "size": d["size"], "bus": d.get("tran") or "",
+            "parts": [{"dev": p["path"], "label": p.get("label") or p["name"], "fs": p.get("fstype") or "",
+                       "size": p.get("size") or 0, "mount": p.get("mountpoint") or ""} for p in parts],
+        })
+    return out
+
+
+def udev_str(props, key):
+    enc = props.get(key + "_ENC")
+    if enc:
+        return re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), enc).strip()
+    return props.get(key, "").replace("_", " ").strip()
+
+
+def watch():
+    p = subprocess.Popen(["udevadm", "monitor", "--udev", "--property",
+                          "--subsystem-match=usb/usb_device", "--subsystem-match=block"],
+                         stdout=subprocess.PIPE, text=True, bufsize=1)
+    props = {}
+    for line in p.stdout:
+        line = line.strip()
+        if "=" in line:
+            k, v = line.split("=", 1)
+            props[k] = v
+            continue
+        if not line and props:
+            act, sub = props.get("ACTION", ""), props.get("SUBSYSTEM", "")
+            ev = None
+            if sub == "usb" and act in ("add", "remove") and not props.get("ID_USB_INTERFACES", "").startswith(":09"):
+                name = udev_str(props, "ID_MODEL") or udev_str(props, "ID_MODEL_FROM_DATABASE") or props.get("PRODUCT", "")
+                classes = [c for c in props.get("ID_USB_INTERFACES", "").split(":") if c]
+                ev = {"event": act, "name": name, "vendor": udev_str(props, "ID_VENDOR"), "kind": kind(classes, name)}
+            elif sub == "block" and act in ("add", "remove", "change"):
+                ev = {"event": "block"}
+            if ev:
+                print(json.dumps(ev), flush=True)
+            props = {}
+
+
+def valid(dev):
+    if not re.fullmatch(r"/dev/[A-Za-z0-9_-]+", dev or ""):
+        die(f"invalid device: {dev}")
+    for d in drives():
+        if dev == d["disk"] or dev in (p["dev"] for p in d["parts"]):
+            return d
+    die(f"not a removable drive: {dev}")
+
+
+def udisks(*args):
+    for _ in range(3):
+        r = run(["udisksctl", *args, "--no-user-interaction"])
+        if "DeviceBusy" not in r.stderr:
+            break
+        time.sleep(1)
+    if r.returncode:
+        msg = (r.stderr or r.stdout).strip().splitlines()
+        die(re.sub(r"GDBus\.Error:\S+: ", "", msg[-1]) if msg else "udisksctl failed")
+    return r.stdout.strip()
+
+
+def mount(dev):
+    d = valid(dev)
+    part = next((p for p in d["parts"] if p["dev"] == dev), None)
+    if part and part["mount"]:
+        return part["mount"]
+    udisks("mount", "-b", dev)
+    return next((p["mount"] for p in valid(dev)["parts"] if p["dev"] == dev), "")
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else ""
+    if cmd == "list":
+        print(json.dumps({"usb": usb_devices(), "drives": drives()}))
+    elif cmd == "drives":
+        print(json.dumps(drives()))
+    elif cmd == "watch":
+        watch()
+    elif cmd == "mount" and len(a) == 2:
+        print(mount(a[1]))
+    elif cmd == "unmount" and len(a) == 2:
+        valid(a[1])
+        udisks("unmount", "-b", a[1])
+    elif cmd == "eject" and len(a) == 2:
+        d = valid(a[1])
+        for p in d["parts"]:
+            if p["mount"]:
+                udisks("unmount", "-b", p["dev"])
+        udisks("power-off", "-b", d["disk"])
+        print(f"{d['name']} can be removed")
+    elif cmd == "open" and len(a) == 2:
+        m = mount(a[1])
+        if m:
+            subprocess.Popen(["xdg-open", m], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

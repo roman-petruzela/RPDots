@@ -13,6 +13,9 @@ Item {
     property real osdValue: 0
     property string osdLabel: ""
     property bool osdMuted: false
+    property string osdIcon: ""
+    property bool osdWarn: false
+    readonly property bool labelled: osdType === "keyboard" || osdType === "device"
     property bool showing: false
     property string outName: ""
 
@@ -32,6 +35,7 @@ Item {
         osdMuted = muted
         osdLabel = label ?? ""
         showing = true
+        hideTimer.interval = type === "device" ? 2600 : 900
         hideTimer.restart()
         if (same && edge) bump.restart()
     }
@@ -39,6 +43,11 @@ Item {
     function triggerVolume() {
         if (!sink || !sink.audio) return
         present("volume", Math.round(sink.audio.volume * 100), sink.audio.muted)
+    }
+    function presentDevice(icon, label, warn) {
+        osdIcon = icon
+        osdWarn = warn
+        present("device", 0, false, label)
     }
     function triggerBrightness() { brightnessProc.running = false; brightnessProc.running = true }
     function triggerKeyboardLayout() { keyboardLayoutProc.running = false; keyboardLayoutProc.running = true }
@@ -85,6 +94,7 @@ Item {
     readonly property string icon: {
         if (osdType === "brightness") return osdValue < 34 ? "\u{f00de}" : osdValue < 67 ? "\u{f00df}" : "\u{f00e0}"
         if (osdType === "keyboard") return "\u{f030c}"
+        if (osdType === "device") return osdIcon
         if (osdMuted) return "\u{f075f}"
         return osdValue < 34 ? "\u{f057f}" : osdValue < 67 ? "\u{f0580}" : "\u{f057e}"
     }
@@ -98,7 +108,7 @@ Item {
         exclusiveZone: 0
         anchors.bottom: true
         margins.bottom: 56
-        implicitWidth: 340
+        implicitWidth: root.osdType === "device" ? 480 : 340
         implicitHeight: 64
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rp-osd"
@@ -107,7 +117,7 @@ Item {
 
         Rectangle {
             id: pill
-            readonly property real full: root.osdType === "keyboard"
+            readonly property real full: root.labelled
                 ? Math.min(win.width - 16, label.implicitWidth + height + 28) : win.width - 16
             x: Math.round((win.width - full) / 2)
             anchors.verticalCenter: parent.verticalCenter
@@ -142,7 +152,7 @@ Item {
 
             Rectangle {
                 id: fill
-                visible: root.osdType !== "keyboard"
+                visible: !root.labelled
                 height: parent.height
                 radius: height / 2
                 width: Math.min(pill.width, parent.height + (pill.full - parent.height) * Math.max(0, Math.min(100, root.osdMuted ? 0 : root.osdValue)) / 100)
@@ -152,10 +162,10 @@ Item {
             }
 
             Rectangle {
-                visible: root.osdType === "keyboard"
+                visible: root.labelled
                 width: parent.height; height: parent.height
                 radius: height / 2
-                color: Colors.primary
+                color: root.osdType === "device" && root.osdWarn ? Colors.errorColor : Colors.primary
             }
 
             Text {
@@ -166,7 +176,7 @@ Item {
                 text: root.icon
                 font.family: "JetBrainsMono Nerd Font Propo"
                 font.pixelSize: 20
-                color: root.osdMuted ? Colors.surface : Colors.onPrimary
+                color: root.osdMuted ? Colors.surface : root.osdType === "device" && root.osdWarn ? Colors.surface : Colors.onPrimary
                 SequentialAnimation on scale {
                     id: iconPop
                     running: false
@@ -177,7 +187,7 @@ Item {
 
             Text {
                 id: label
-                visible: root.osdType === "keyboard"
+                visible: root.labelled
                 anchors { left: parent.left; leftMargin: pill.height + 12; verticalCenter: parent.verticalCenter }
                 text: root.osdLabel
                 font.family: "JetBrainsMono Nerd Font"
@@ -187,7 +197,7 @@ Item {
             }
 
             Text {
-                visible: root.osdType !== "keyboard"
+                visible: !root.labelled
                 anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
                 opacity: pill.width > pill.full * 0.6 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 120 } }
