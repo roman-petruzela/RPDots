@@ -207,6 +207,8 @@ Scope {
           keywords: "microphone camera screen sharing recent files thumbnails" },
         { id: "backup", icon: "󰁯", label: "Backup", view: "backup",
           keywords: "snapshot snapper btrfs restore export import" },
+        { id: "devices", icon: "\u{f11f0}", label: "USB & drives", view: "devices",
+          keywords: "usb flash drive stick disk mount eject unmount removable external" },
         { id: "printers", icon: "󰐪", label: "Printers", view: "printers",
           keywords: "print cups queue scanner" },
         { id: "gaming", icon: "󰊴", label: "Gaming", view: "gaming",
@@ -222,7 +224,7 @@ Scope {
 
     readonly property var groups: [
         { name: "SYSTEM", ids: ["about", "updates", "packages", "storage", "power", "backup", "tools"] },
-        { name: "DEVICES", ids: ["displays", "sound", "bluetooth", "keyboard", "mouse", "printers"] },
+        { name: "DEVICES", ids: ["displays", "sound", "bluetooth", "keyboard", "mouse", "devices", "printers"] },
         { name: "NETWORK", ids: ["network", "firewall"] },
         { name: "APPS", ids: ["apps", "shortcuts", "history", "gaming"] },
         { name: "PERSONALIZATION", ids: ["appearance", "windows", "theme", "nightlight", "notifications"] },
@@ -881,7 +883,7 @@ Scope {
                                             apps: appsC, history: historyC, nightlight: nightlightC,
                                             storage: storageC, timelang: timelangC, account: accountC,
                                             privacy: privacyC, backup: backupC, printers: printersC,
-                                            gaming: gamingC })[root.page.view] ?? null
+                                            gaming: gamingC, devices: devicesC })[root.page.view] ?? null
                     }
                     Component { id: aboutC; AboutPage { host: root } }
                     Component { id: updatesC; UpdatesPage { host: root } }
@@ -901,6 +903,7 @@ Scope {
                     Component { id: privacyC; PrivacyPage { host: root } }
                     Component { id: backupC; BackupPage { host: root } }
                     Component { id: printersC; PrintersPage { host: root } }
+                    Component { id: devicesC; DevicesPage { host: root } }
                     Component { id: gamingC; GamingPage { host: root } }
 
                     SJob {

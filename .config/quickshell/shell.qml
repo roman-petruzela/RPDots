@@ -167,7 +167,7 @@ ShellRoot {
     Variants {
         id: bars
         model: Quickshell.screens
-        delegate: TopBar { barData: barSource; niri: root.niriRef }
+        delegate: TopBar { barData: barSource; niri: root.niriRef; devices: deviceService }
     }
 
     Caffeine { id: caffeine }
@@ -243,4 +243,5 @@ ShellRoot {
     }
 
     OSD { id: osd; niri: root.niriRef }
+    DeviceService { id: deviceService; osd: osd }
 }

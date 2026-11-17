@@ -13,6 +13,7 @@ PanelWindow {
     required property var modelData
     required property var barData
     required property var niri
+    required property var devices
     screen: modelData
 
     readonly property string output: modelData.name
@@ -145,6 +146,7 @@ PanelWindow {
 
     TrayMenu { id: trayMenu }
     ClockPopup { id: clockPopup; target: center; targetHovered: clockHover.hovered }
+    DrivesPopup { id: drivesPopup; target: drivesItem; devices: bar.devices; targetHovered: drivesArea.containsMouse }
 
     Row {
         id: left
@@ -409,8 +411,40 @@ PanelWindow {
         }
 
         Pill {
-            visible: SystemTray.items.values.some(i => !bar.hiddenTray.includes(i.id))
+            visible: bar.devices.drives.length > 0 || SystemTray.items.values.some(i => !bar.hiddenTray.includes(i.id))
             pad: 10
+            Item {
+                id: drivesItem
+                visible: bar.devices.drives.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 18; height: 18
+                readonly property bool mounted: bar.devices.drives.some(d => d.parts.some(p => p.mount !== ""))
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u{f129e}"
+                    font.family: bar.fontFamily
+                    font.pixelSize: 16
+                    color: drivesArea.containsMouse ? Colors.primary : drivesItem.mounted ? Colors.tertiary : Colors.onSurface
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
+                MouseArea {
+                    id: drivesArea
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: e => {
+                        if (e.button === Qt.RightButton) bar.sh(bar.bin + "rp-shell settings devices")
+                        else drivesPopup.toggle()
+                    }
+                }
+                BarTooltip {
+                    target: drivesItem
+                    text: bar.devices.drives.map(d => d.name).join("\n")
+                    wanted: drivesArea.containsMouse && !drivesPopup.visible
+                }
+            }
             Repeater {
                 model: SystemTray.items
                 Item {
