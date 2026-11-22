@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = nvidia-utils
+
+[Action]
+Description = Syncing Flatpak NVIDIA GL extensions with the driver...
+When = PostTransaction
+Exec = /usr/local/bin/rp-nvidia-flatpak-sync

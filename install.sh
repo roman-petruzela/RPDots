@@ -135,7 +135,7 @@ in_session() {
     [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v niri >/dev/null && niri msg version >/dev/null 2>&1
 }
 
-WANT_EXTRAS=0 SYS_POLKIT=0 SYS_NETWAIT=0 SYS_POWER=0 SYS_LIGHTDM=0 SYS_GREETER=0
+WANT_EXTRAS=0 SYS_POLKIT=0 SYS_NETWAIT=0 SYS_POWER=0 SYS_NVFP=0 SYS_LIGHTDM=0 SYS_GREETER=0
 RULE_SRC="$DOTFILES/.local/share/rp-sys/49-rp-pacman.rules"
 RULE_MARK="$STATE_DIR/polkit-rule"
 
@@ -159,6 +159,8 @@ collect_system() {
         SYS_NETWAIT=1
     fi
     ask "Install power profiles (rp-power: CPU, GPU and animation profiles, switched on AC plug)?" y && SYS_POWER=1
+    pacman -Qi nvidia-utils &>/dev/null && command -v flatpak >/dev/null \
+        && ask "Keep Flatpak NVIDIA GL extensions in sync with the driver? (pacman hook)" y && SYS_NVFP=1
     pacman -Qi lightdm &>/dev/null && ask "Apply the theme to the LightDM greeter?" y && SYS_LIGHTDM=1
     info "The RPRice login screen replaces the current display manager with greetd"
     info "Preview: ~/.local/share/rp-greeter/preview.sh, revert: ~/.local/share/rp-greeter/install.sh --revert"
@@ -407,6 +409,9 @@ run_system() {
     if [[ $SYS_NETWAIT == 1 ]]; then sudo systemctl disable systemd-networkd-wait-online.service; fi
     if [[ $SYS_POWER == 1 ]]; then
         sudo "$share/rp-power/install.sh" || warn "rp-power installation failed"
+    fi
+    if [[ $SYS_NVFP == 1 ]]; then
+        sudo "$share/rp-nvidia-flatpak/install.sh" || warn "Flatpak NVIDIA sync installation failed"
     fi
     if [[ $SYS_LIGHTDM == 1 ]]; then
         sudo "$share/rp-lightdm-sync/install.sh" && sudo rp-lightdm-sync-apply \
