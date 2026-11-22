@@ -209,8 +209,20 @@ install_packages() {
     fi
     [[ ${#repo[@]} -eq 0 && ${#aur[@]} -eq 0 ]] && info "All packages already installed"
     install_rp_audio
+    install_tokenusage
     set_shell
     return 0
+}
+
+install_tokenusage() {
+    pacman -Qq tokenusage &>/dev/null && return 0
+    info "Building tokenusage"
+    local tmp; tmp="$(mktemp -d)"
+    git clone -q --depth 1 https://github.com/roman-petruzela/tokenusage.git "$tmp/tokenusage" \
+        && (cd "$tmp/tokenusage/packaging/aur" && makepkg -si --noconfirm) \
+        && systemctl --user enable tokenusage-refresh.timer 2>/dev/null \
+        || warn "tokenusage installation failed"
+    rm -rf "$tmp"
 }
 
 install_rp_audio() {
