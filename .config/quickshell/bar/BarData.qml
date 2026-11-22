@@ -13,6 +13,7 @@ Item {
     property var network: ({ text: "", tooltip: "", class: [] })
     property var vpn: ({ text: "", tooltip: "", class: [] })
     property var gpu: ({ text: "", tooltip: "" })
+    property var claude: ({ text: "", tooltip: "", class: "" })
     property string cava: ""
     property int cpu: 0
     property var cores: []
@@ -68,6 +69,7 @@ Item {
     JsonPoll { command: [root.bin + "bar-network.sh"]; interval: 2000; onResult: o => root.network = o }
     JsonPoll { command: [root.bin + "bar-vpn.sh"]; interval: 5000; onResult: o => root.vpn = o }
     JsonPoll { command: [root.bin + "bar-gpu.sh"]; interval: 3000; onResult: o => root.gpu = o }
+    JsonPoll { command: ["tokenusage", "waybar", "--cached"]; interval: 30000; onResult: o => root.claude = o }
     JsonPoll { command: [root.bin + "bar-temps.sh"]; interval: 3000; onResult: o => root.tempTip = o.tooltip ?? "" }
 
     Process {

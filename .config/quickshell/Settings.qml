@@ -46,6 +46,9 @@ Scope {
                 { key: "niri.blur_noise", label: "Noise", hint: "Grain on top of the blur, hides banding.", step: 0.01 },
                 { key: "niri.blur_saturation", label: "Saturation", hint: "Color boost of whatever is behind.", step: 0.05, suffix: "×" },
             ]},
+            { title: "BAR", rows: [
+                { key: "bar.claude", label: "Claude usage", hint: "5-hour and weekly limits in the bar (needs the tokenusage package)." },
+            ]},
             { title: "ANIMATIONS", rows: [
                 { key: "niri.animations", label: "Animations", hint: "Window, workspace and overview animations." },
                 { key: "niri.anim_slowdown", label: "Animation duration", hint: "1× is niri's default speed, higher is slower.", step: 0.05, suffix: "×" },

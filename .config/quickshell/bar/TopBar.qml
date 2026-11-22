@@ -290,6 +290,9 @@ PanelWindow {
     readonly property string clockFormat: {
         try { return JSON.parse(rpSettings.text())["bar.clock"] || "dd.MM. HH:mm" } catch (e) { return "dd.MM. HH:mm" }
     }
+    readonly property bool showClaude: {
+        try { return JSON.parse(rpSettings.text())["bar.claude"] !== false } catch (e) { return true }
+    }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: bar.now = new Date() }
 
     Pill {
@@ -338,6 +341,19 @@ PanelWindow {
                 font.pixelSize: 12
                 clickable: true
                 onLeftClicked: bar.sh("command -v protonvpn-app >/dev/null && exec protonvpn-app || exec " + bar.bin + "rp-shell network toggle")
+            }
+        }
+
+        Pill {
+            visible: bar.showClaude && (bar.barData.claude.text ?? "") !== ""
+            Item_ {
+                readonly property string cls: bar.barData.claude.class ?? ""
+                icon: "\u{f09d1}"; value: bar.barData.claude.text ?? ""
+                iconColor: cls === "crit" || cls === "error" ? Colors.errorColor : cls === "warn" ? Colors.tertiary : Colors.primary
+                baseColor: cls === "crit" || cls === "error" ? Colors.errorColor : Colors.onSurface
+                tip: bar.barData.claude.tooltip ?? ""
+                clickable: true
+                onLeftClicked: bar.sh("kitty -e tokenusage tui")
             }
         }
 
