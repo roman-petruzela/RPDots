@@ -377,6 +377,7 @@ enable_units() {
     done
     command -v cliphist >/dev/null && units+=(cliphist.service)
     systemctl --user daemon-reload 2>/dev/null || return 0
+    systemctl --user disable niri-rice-theme.service >/dev/null 2>&1 || true
     systemctl --user enable "${units[@]}" >/dev/null 2>&1 || warn "failed to enable user units"
     in_session && systemctl --user start cliphist.service >/dev/null 2>&1
     return 0
