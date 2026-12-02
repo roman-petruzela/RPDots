@@ -1,0 +1,9 @@
+[Unit]
+Description=Niri rice quickshell loaded (gate for XDG autostart)
+After=niri-rice-quickshell.service
+Wants=niri-rice-quickshell.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for _ in $(seq 50); do qs ipc show 2>/dev/null | grep -q target && exit 0; sleep 0.2; done'
