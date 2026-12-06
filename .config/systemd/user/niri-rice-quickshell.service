@@ -6,6 +6,9 @@ Before=xdg-desktop-autostart.target
 Requisite=graphical-session.target
 
 [Service]
+# Win CPU/IO against app scopes at login; ananicy's nice only applies within one cgroup.
+CPUWeight=1000
+IOWeight=1000
 ExecStart=/usr/bin/qs
 ExecReload=/usr/bin/qs ipc call shell reload
 Restart=on-failure

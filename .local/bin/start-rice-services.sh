@@ -78,6 +78,8 @@ command -v wayvnc >/dev/null 2>&1 && ! systemctl --user cat wayvnc.service >/dev
 pgrep -x swayidle >/dev/null 2>&1 || "$HOME/.local/bin/rp-settings" idle || log "rp-settings idle failed"
 
 (
+  # Heavy work waits until quickshell has loaded (blocks up to 10 s).
+  systemctl --user start niri-rice-quickshell-ready.service 2>/dev/null || true
   "$HOME/.local/bin/apply-wallpaper-theme.sh" \
     || log "apply-wallpaper-theme failed, continuing with the existing theme"
   systemctl --user start --no-block niri-rice-wallpaper-healthcheck.service

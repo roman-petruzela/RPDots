@@ -1,0 +1,18 @@
+[Unit]
+Description=Proton VPN app (tray)
+Documentation=https://protonvpn.com/support/linux-vpn-tool/
+# The tray icon registers with the StatusNotifierWatcher run by quickshell's bar.
+# Started before the watcher, the icon never appears; restart along with quickshell
+# so it re-registers with the new watcher.
+After=niri-rice-quickshell-ready.service
+Wants=niri-rice-quickshell-ready.service
+PartOf=niri-rice-quickshell.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/protonvpn-app
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=niri-rice-quickshell.service
