@@ -27,14 +27,19 @@ Scope {
     }
     property var apps: []
 
+    // Icon theme lookups are slow (~15 ms each); resolve lazily per visible row and cache.
+    // Resolving all apps up front blocked the main thread for ~4 s at shell startup.
+    property var iconCache: ({})
     function appIcon(name) {
-        return (name ? Quickshell.iconPath(name, true) : "")
-            || Quickshell.iconPath("application-x-executable")
+        if (!(name in iconCache))
+            iconCache[name] = (name ? Quickshell.iconPath(name, true) : "")
+                || Quickshell.iconPath("application-x-executable")
+        return iconCache[name]
     }
 
     function loadApps() {
         apps = DesktopEntries.applications.values.filter(a => !a.noDisplay).map(a => ({
-            app: a, icon: appIcon(a.icon),
+            app: a, icon: a.icon,
             sub: a.genericName && a.genericName !== a.name ? a.genericName : (a.comment || "")
         }))
     }
@@ -348,10 +353,10 @@ Scope {
 
                         IconImage {
                             id: icon
-                            visible: row.modelData.icon !== ""
+                            visible: row.modelData.kind === "app"
                             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                             implicitSize: 22
-                            source: row.modelData.icon
+                            source: visible ? outer.appIcon(row.modelData.icon) : ""
                         }
 
                         Text {
