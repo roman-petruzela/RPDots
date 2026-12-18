@@ -72,14 +72,26 @@ Item {
     JsonPoll { command: ["tokenusage", "waybar", "--cached"]; interval: 30000; onResult: o => root.claude = o }
     JsonPoll { command: [root.bin + "bar-temps.sh"]; interval: 3000; onResult: o => root.tempTip = o.tooltip ?? "" }
 
+    FileView {
+        id: cfgFile
+        path: Quickshell.env("HOME") + "/.config/niri-rice/settings.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property int cavaBars: {
+        try { return JSON.parse(cfgFile.text())["bar.cava"] ?? 12 } catch (e) { return 12 }
+    }
+    onCavaBarsChanged: { cava = ""; cavaProc.signal(15) }
+
     Process {
         id: cavaProc
-        running: root.active && root.playing
-        command: [root.bin + "bar-cava-stream.sh"]
+        running: root.active && root.playing && root.cavaBars > 0
+        command: [root.bin + "bar-cava-stream.sh", String(root.cavaBars)]
         stdout: SplitParser { onRead: line => root.cava = line }
         onRunningChanged: if (!running && !root.playing) root.cava = ""
     }
-    Timer { interval: 3000; running: root.active && root.playing && !cavaProc.running; repeat: true; onTriggered: cavaProc.running = true }
+    Timer { interval: 3000; running: root.active && root.playing && root.cavaBars > 0 && !cavaProc.running; repeat: true; onTriggered: cavaProc.running = true }
 
     property var lastCpu: null
     FileView { id: statFile; path: "/proc/stat" }

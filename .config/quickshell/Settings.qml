@@ -48,6 +48,7 @@ Scope {
             ]},
             { title: "BAR", rows: [
                 { key: "bar.claude", label: "Claude usage", hint: "5-hour and weekly limits in the bar (needs the tokenusage package)." },
+                { key: "bar.cava", label: "Audio visualizer", hint: "Number of bars next to the window title while music plays.", suffix: " bars", zero: "Off" },
             ]},
             { title: "ANIMATIONS", rows: [
                 { key: "niri.animations", label: "Animations", hint: "Window, workspace and overview animations." },
