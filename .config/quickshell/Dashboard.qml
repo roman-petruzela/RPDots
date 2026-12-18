@@ -22,6 +22,7 @@ PanelWindow {
         : WlrKeyboardFocus.None
 
     BackgroundEffect.blurRegion: Region { item: panel }
+    mask: Region { x: 0; y: root.barHeight; width: root.width; height: root.height - root.barHeight }
 
     property int barHeight: 36
     property var barData

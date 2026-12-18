@@ -26,7 +26,7 @@ Item {
             disarm.restart()
             return
         }
-        if (Date.now() - armedAt < 300) return
+        if (Date.now() - armedAt < 150) return
         armed = ""
         Quickshell.execDetached(a.cmd)
     }
