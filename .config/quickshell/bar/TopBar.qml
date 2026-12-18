@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import QtQuick
 import QtQuick.Effects
@@ -18,10 +17,13 @@ PanelWindow {
 
     readonly property string output: modelData.name
     readonly property var hiddenTray: ["nm-applet"]
+    readonly property bool hasTray: SystemTray.items.values.some(i => !hiddenTray.includes(i.id))
     readonly property int barHeight: 36
     readonly property int pillHeight: 28
     readonly property int edge: 8
     readonly property int gap: 6
+    readonly property int animFast: 120
+    readonly property int animMove: 220
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
 
     color: "transparent"
@@ -126,7 +128,7 @@ PanelWindow {
         font.family: bar.fontFamily
         font.pixelSize: 13
         color: area.containsMouse && clickable ? Colors.primary : baseColor
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: bar.animFast } }
         MouseArea {
             id: area
             anchors.fill: parent
@@ -145,6 +147,7 @@ PanelWindow {
     }
 
     TrayMenu { id: trayMenu }
+    TrayPopup { id: trayPopup; target: trayItem; hidden: bar.hiddenTray; trayMenu: trayMenu }
     ClockPopup { id: clockPopup; target: center; targetHovered: clockHover.hovered }
     DrivesPopup { id: drivesPopup; target: drivesItem; devices: bar.devices; targetHovered: drivesArea.containsMouse }
 
@@ -172,7 +175,7 @@ PanelWindow {
                     radius: wsPill.cell / 2
                     color: Qt.alpha(Colors.primary, 0.22)
                     x: Math.max(0, wsPill.activeIndex) * (wsPill.cell + wsRow.spacing)
-                    Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
+                    Behavior on x { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
                 }
 
                 Row {
@@ -189,7 +192,7 @@ PanelWindow {
                                 anchors.fill: parent
                                 radius: width / 2
                                 color: wsHover.containsMouse && !parent.active ? Qt.alpha(Colors.primary, 0.14) : "transparent"
-                                Behavior on color { ColorAnimation { duration: 120 } }
+                                Behavior on color { ColorAnimation { duration: bar.animFast } }
                             }
                             Rectangle {
                                 anchors.centerIn: parent
@@ -198,8 +201,8 @@ PanelWindow {
                                 radius: width / 2
                                 color: parent.active ? Colors.primary
                                     : wsHover.containsMouse ? Colors.primary : Qt.alpha(Colors.onSurfaceVariant, 0.5)
-                                Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Behavior on width { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutBack } }
+                                Behavior on color { ColorAnimation { duration: bar.animFast } }
                             }
                             MouseArea {
                                 id: wsHover
@@ -251,7 +254,7 @@ PanelWindow {
             visible: track !== ""
             clickable: true
             opacity: bar.barData.playing ? 1 : 0.6
-            Behavior on opacity { NumberAnimation { duration: 150 } }
+            Behavior on opacity { NumberAnimation { duration: bar.animFast } }
             buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onButtonClicked: b => {
                 const p = mediaPill.p
@@ -427,7 +430,7 @@ PanelWindow {
         }
 
         Pill {
-            visible: bar.devices.drives.length > 0 || SystemTray.items.values.some(i => !bar.hiddenTray.includes(i.id))
+            visible: bar.devices.drives.length > 0 || bar.hasTray
             pad: 10
             Item {
                 id: drivesItem
@@ -441,7 +444,7 @@ PanelWindow {
                     font.family: bar.fontFamily
                     font.pixelSize: 16
                     color: drivesArea.containsMouse ? Colors.primary : drivesItem.mounted ? Colors.tertiary : Colors.onSurface
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: bar.animFast } }
                 }
                 MouseArea {
                     id: drivesArea
@@ -461,62 +464,25 @@ PanelWindow {
                     wanted: drivesArea.containsMouse && !drivesPopup.visible
                 }
             }
-            Repeater {
-                model: SystemTray.items
-                Item {
-                    id: ti
-                    required property SystemTrayItem modelData
-                    visible: !bar.hiddenTray.includes(modelData.id)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18; height: 18
-                    readonly property bool symbolic: (ti.modelData.icon || "").indexOf("symbolic") >= 0
-                    IconImage {
-                        id: trayIcon
-                        anchors.fill: parent
-                        visible: !ti.symbolic
-                        source: {
-                            const ic = ti.modelData.icon
-                            if (!ic) return ""
-                            return ic.startsWith("/") ? "file://" + ic : ic
-                        }
-                    }
-                    MultiEffect {
-                        visible: ti.symbolic
-                        anchors.fill: parent
-                        source: trayIcon
-                        brightness: 1.0
-                        colorization: 1.0
-                        colorizationColor: Colors.onSurface
-                    }
-                    Rectangle {
-                        visible: trayIcon.status !== Image.Ready
-                        anchors.fill: parent
-                        radius: 5
-                        color: Qt.alpha(Colors.primary, 0.18)
-                        Text {
-                            anchors.centerIn: parent
-                            text: (ti.modelData.title || ti.modelData.id || "?").charAt(0).toUpperCase()
-                            font.family: bar.fontFamily
-                            font.pixelSize: 10
-                            font.weight: Font.Bold
-                            color: Colors.primary
-                        }
-                    }
-                    MouseArea {
-                        id: tiArea
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: e => {
-                            if (e.button === Qt.LeftButton && !ti.modelData.onlyMenu) ti.modelData.activate()
-                            else if (e.button === Qt.MiddleButton) ti.modelData.secondaryActivate()
-                            else if (ti.modelData.hasMenu) trayMenu.toggleAt(ti, ti.modelData.menu, ti.modelData.tooltipTitle || ti.modelData.title)
-                        }
-                        onWheel: e => ti.modelData.scroll(e.angleDelta.y, false)
-                    }
-                    BarTooltip { target: ti; text: ti.modelData.tooltipTitle || ti.modelData.title; wanted: tiArea.containsMouse && !(trayMenu.visible && trayMenu.owner === ti) }
+            Text {
+                id: trayItem
+                visible: bar.hasTray
+                anchors.verticalCenter: parent.verticalCenter
+                text: "\uf078"
+                font.family: bar.fontFamily
+                font.pixelSize: 12
+                rotation: trayPopup.open ? 180 : 0
+                Behavior on rotation { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutCubic } }
+                color: trayArea.containsMouse || trayPopup.open ? Colors.primary : Colors.onSurface
+                Behavior on color { ColorAnimation { duration: bar.animFast } }
+                MouseArea {
+                    id: trayArea
+                    anchors.fill: parent
+                    anchors.topMargin: -bar.pillHeight; anchors.bottomMargin: -bar.pillHeight
+                    anchors.leftMargin: drivesItem.visible ? -5 : -10; anchors.rightMargin: -10
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: trayPopup.toggle()
                 }
             }
         }
@@ -526,7 +492,8 @@ PanelWindow {
             tintAlpha: hovered ? 0.3 : 0.9
             pad: 9
             border.color: hovered ? Qt.alpha(Colors.errorColor, 0.7) : Qt.alpha(Colors.outlineVariant, 0.7)
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorAnimation { duration: bar.animFast } }
+            Behavior on border.color { ColorAnimation { duration: bar.animFast } }
             clickable: true
             onClicked: bar.sh(bar.bin + "rp-shell dashboard toggle")
             Text {

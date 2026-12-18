@@ -13,6 +13,7 @@ PopupWindow {
     readonly property bool hovered: cardHover.hovered
     readonly property alias card: card
 
+    onVisibleChanged: if (!visible) open = false
     function show() { hideTimer.stop(); visible = true; open = true }
     function dismiss() { if (!visible) return; open = false; hideTimer.restart() }
     Timer { id: hideTimer; interval: card.closeDuration + 20; onTriggered: if (!pop.open) pop.visible = false }
