@@ -12,7 +12,7 @@ Rectangle {
 
     readonly property color accent: danger ? Colors.errorColor : Colors.primary
 
-    width: btnRow.width + (text !== "" ? 28 : 18)
+    width: text === "" && icon !== "" ? height : btnRow.width + 28
     height: 34
     radius: 10
     color: flat && !btnHover.hovered ? "transparent"
@@ -31,6 +31,8 @@ Rectangle {
         Text {
             visible: btn.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
             text: btn.icon
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 14
