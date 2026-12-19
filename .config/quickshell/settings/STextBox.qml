@@ -25,6 +25,8 @@ Rectangle {
         id: iconText
         visible: tb.icon !== ""
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+        height: parent.height
+        verticalAlignment: Text.AlignVCenter
         text: tb.icon
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 14
