@@ -54,8 +54,6 @@ Flyout {
         onExited: { root.busy = false; statusProc.reload() }
     }
 
-    Process { id: editorProc; command: ["nm-connection-editor"] }
-
     function run(args) {
         root.busy = true
         actionProc.running = false
@@ -447,7 +445,7 @@ Flyout {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (modelData.action === "editor") {
-                            editorProc.running = true
+                            Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/rp-shell", "settings", "network"])
                             root.hide()
                         } else {
                             root.run(modelData.action)

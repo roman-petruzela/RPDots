@@ -16,6 +16,7 @@ Item {
     property string askPassword: ""
     property string connecting: ""
     property string connectError: ""
+    property string editing: ""
 
     readonly property string bin: Quickshell.env("HOME") + "/.local/bin/rp-net"
     property bool hasProton: false
@@ -84,6 +85,13 @@ Item {
                 } catch (e) {}
                 page.reload()
             }
+        }
+    }
+    Process {
+        id: importProc
+        command: ["zenity", "--file-selection", "--file-filter=VPN | *.ovpn *.conf"]
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "") page.net(["import", text.trim()])
         }
     }
     Process {
@@ -429,7 +437,7 @@ Item {
                     hint: page.typeName(modelData.type) + (modelData.active ? " · connected on " + modelData.device : "")
                     SToggle {
                         checked: modelData.active
-                        onToggled: v => page.net([v ? "up" : "down", modelData.name])
+                        onToggled: v => page.net([v ? "up" : "down", modelData.uuid])
                     }
                 }
             }
@@ -449,30 +457,50 @@ Item {
             SHeading { text: "SAVED CONNECTIONS" }
             Repeater {
                 model: page.info?.connections ?? []
-                SRow {
+                Column {
+                    id: saved
                     required property var modelData
-                    icon: /wireless/.test(modelData.type) ? "󰖩" : "󰈀"
-                    label: modelData.name
-                    hint: page.typeName(modelData.type) + (modelData.active ? " · active" : "")
-                          + (modelData.autoconnect ? " · connects automatically" : "")
-                    Row {
-                        spacing: 8
-                        SHint { anchors.verticalCenter: parent.verticalCenter; text: "Auto"; wrapMode: Text.NoWrap }
-                        SToggle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            checked: modelData.autoconnect
-                            onToggled: v => page.net(["autoconnect", modelData.name, v ? "yes" : "no"])
+                    width: col.width
+                    SRow {
+                        icon: /wireless/.test(saved.modelData.type) ? "󰖩" : "󰈀"
+                        label: saved.modelData.name
+                        hint: page.typeName(saved.modelData.type) + (saved.modelData.active ? " · active" : "")
+                              + (saved.modelData.autoconnect ? " · connects automatically" : "")
+                        Row {
+                            spacing: 8
+                            SHint { anchors.verticalCenter: parent.verticalCenter; text: "Auto"; wrapMode: Text.NoWrap }
+                            SToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: saved.modelData.autoconnect
+                                onToggled: v => page.net(["autoconnect", saved.modelData.uuid, v ? "yes" : "no"])
+                            }
+                            SButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: /ethernet|wireless/.test(saved.modelData.type)
+                                icon: "󰏫"; text: ""
+                                onClicked: page.editing = page.editing === saved.modelData.uuid ? "" : saved.modelData.uuid
+                            }
+                            SButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                icon: saved.modelData.active ? "󰅖" : "󰌘"; text: ""
+                                onClicked: page.net([saved.modelData.active ? "down" : "up", saved.modelData.uuid])
+                            }
+                            SButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                danger: true
+                                icon: "󰆴"; text: ""
+                                onClicked: page.net(["forget", saved.modelData.uuid])
+                            }
                         }
-                        SButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            icon: modelData.active ? "󰅖" : "󰌘"; text: ""
-                            onClicked: page.net([modelData.active ? "down" : "up", modelData.name])
-                        }
-                        SButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            danger: true
-                            icon: "󰆴"; text: ""
-                            onClicked: page.net(["forget", modelData.name])
+                    }
+                    Loader {
+                        width: parent.width
+                        active: page.editing === saved.modelData.uuid
+                        visible: active
+                        sourceComponent: ConnectionEditor {
+                            bin: page.bin
+                            uuid: saved.modelData.uuid
+                            onSave: args => { page.net(args); page.editing = "" }
                         }
                     }
                 }
@@ -527,9 +555,19 @@ Item {
             }
 
             SRow {
-                label: "Advanced connection settings"
-                hint: "Static IP, DNS, proxies, 802.1X — NetworkManager's own editor."
-                SButton { icon: "󰏌"; text: "Open editor"; onClicked: Quickshell.execDetached(["nm-connection-editor"]) }
+                label: "Hidden network"
+                hint: "Join by name; you're asked for the password."
+                STextBox {
+                    width: 260
+                    placeholder: "SSID"
+                    commitOnBlur: false
+                    onCommitted: v => { if (v !== "") page.net(["hidden", v]); text = "" }
+                }
+            }
+            SRow {
+                label: "Import VPN"
+                hint: "OpenVPN (.ovpn) or WireGuard (.conf) file."
+                SButton { icon: "󰈔"; text: "Choose file"; onClicked: importProc.running = true }
             }
         }
     }

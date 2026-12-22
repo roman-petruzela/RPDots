@@ -48,7 +48,7 @@ cmd_status() {
     fi
 
     local route_dev route_ip
-    route_dev=$(ip route show default 2>/dev/null | awk '{print $5; exit}')
+    route_dev=$(ip -j route show default 2>/dev/null | jq -r '.[0].dev // empty')
     route_ip=$(ip -brief addr show "$route_dev" 2>/dev/null | awk '{print $3; exit}')
 
     jq -n --argjson devices "$devices" \
@@ -132,10 +132,10 @@ cmd_details() {
     fi
 
     local conns
-    conns=$(nmcli -t -f NAME,TYPE,DEVICE,AUTOCONNECT,ACTIVE connection show 2>/dev/null | detabify |
-        awk -F: -v OFS='\t' '{ print $1, $2, $3, $4, $5 }' | retabify |
+    conns=$(nmcli -t -f NAME,TYPE,DEVICE,AUTOCONNECT,ACTIVE,UUID connection show 2>/dev/null | detabify |
+        awk -F: -v OFS='\t' '{ print $1, $2, $3, $4, $5, $6 }' | retabify |
         jq -R -s 'split("\n") | map(select(length > 0) | split("\t")
-            | { name: .[0], type: .[1], device: .[2], autoconnect: (.[3] == "yes"), active: (.[4] == "yes") })
+            | { name: .[0], type: .[1], device: .[2], autoconnect: (.[3] == "yes"), active: (.[4] == "yes"), uuid: .[5] })
             | map(select(.type as $t | ["loopback", "bridge", "dummy"] | index($t) | not))')
 
     local rf
@@ -144,7 +144,7 @@ cmd_details() {
     jq -n --argjson ifaces "$ifaces" --argjson conns "$conns" --argjson rf "$rf" \
           --arg host "$(cat /etc/hostname 2>/dev/null || uname -n)" \
           --arg radio "$(nmcli radio wifi 2>/dev/null)" \
-          --arg route "$(ip route show default 2>/dev/null | awk '{ print $5; exit }')" '
+          --arg route "$(ip -j route show default 2>/dev/null | jq -r '.[0].dev // empty')" '
         { hostname: $host, routeDevice: $route, wifiEnabled: ($radio == "enabled"),
           interfaces: $ifaces,
           connections: ($conns | map(select(.type != "wireguard" and .type != "vpn"))),
@@ -181,6 +181,28 @@ cmd_speedtest() {
     echo '{"phase":"done"}'
 }
 
+cmd_get() {
+    nmcli -e no -g ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,proxy.method,proxy.pac-url connection show "$1" |
+        jq -R -s 'split("\n") | { method: .[0], address: .[1], gateway: .[2], dns: .[3],
+                                  pac: (if .[4] == "auto" then .[5] else "" end) }'
+}
+
+cmd_set() {
+    local uuid=$1 method=$2 address=$3 gateway=$4 dns=$5 pac=$6 ignore=no proxy=none
+    [[ -n "$dns" ]] && ignore=yes
+    [[ -n "$pac" ]] && proxy=auto
+    [[ "$method" == manual ]] || { address=""; gateway=""; }
+    nmcli connection modify "$uuid" ipv4.method "$method" ipv4.addresses "$address" ipv4.gateway "$gateway" \
+        ipv4.dns "$dns" ipv4.ignore-auto-dns "$ignore" proxy.method "$proxy" proxy.pac-url "$pac" 2>&1 || return 1
+    if nmcli -t -f UUID connection show --active | grep -x "$uuid" >/dev/null; then nmcli connection up "$uuid" 2>&1; fi
+}
+
+cmd_import() {
+    local type=openvpn
+    [[ "$1" == *.conf ]] && type=wireguard
+    nmcli connection import type "$type" file "$1" 2>&1
+}
+
 conn_name() { [[ -n "${1:-}" ]] || { echo "rp-net: missing connection name" >&2; exit 1; }; }
 
 case "${1:-status}" in
@@ -190,12 +212,16 @@ case "${1:-status}" in
     disconnect) nmcli device disconnect "$(wifi_dev)" >/dev/null 2>&1 ;;
     rescan)     nmcli device wifi rescan >/dev/null 2>&1 ;;
     details)    cmd_details ;;
-    up)         conn_name "${2:-}"; nmcli connection up id "$2" 2>&1 ;;
-    down)       conn_name "${2:-}"; nmcli connection down id "$2" 2>&1 ;;
-    forget)     conn_name "${2:-}"; nmcli connection delete id "$2" 2>&1 ;;
-    autoconnect) conn_name "${2:-}"; nmcli connection modify id "$2" connection.autoconnect "${3:-yes}" 2>&1 ;;
+    up)         conn_name "${2:-}"; nmcli connection up "$2" 2>&1 ;;
+    down)       conn_name "${2:-}"; nmcli connection down "$2" 2>&1 ;;
+    forget)     conn_name "${2:-}"; nmcli connection delete "$2" 2>&1 ;;
+    autoconnect) conn_name "${2:-}"; nmcli connection modify "$2" connection.autoconnect "${3:-yes}" 2>&1 ;;
     airplane)   if [[ "${2:-on}" == on ]]; then rfkill block all; else rfkill unblock all; fi ;;
+    get)        conn_name "${2:-}"; cmd_get "$2" ;;
+    set)        conn_name "${2:-}"; cmd_set "$2" "${3:-auto}" "${4:-}" "${5:-}" "${6:-}" "${7:-}" ;;
+    hidden)     conn_name "${2:-}"; nmcli device wifi connect "$2" hidden yes 2>&1 ;;
+    import)     conn_name "${2:-}"; cmd_import "$2" ;;
     publicip)   cmd_publicip ;;
     speedtest)  cmd_speedtest ;;
-    *)          echo "použití: rp-net {status|details|wifi on|off|connect <ssid>|disconnect|rescan|up|down|forget <jméno>|autoconnect <jméno> yes|no|airplane on|off|publicip|speedtest}" >&2; exit 1 ;;
+    *)          echo "použití: rp-net {status|details|wifi on|off|connect <ssid>|disconnect|rescan|up|down|forget <jméno>|autoconnect <jméno> yes|no|airplane on|off|get <uuid>|set <uuid> auto|manual <adresa> <brána> <dns> <pac>|hidden <ssid>|import <soubor>|publicip|speedtest}" >&2; exit 1 ;;
 esac
