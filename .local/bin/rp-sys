@@ -414,12 +414,37 @@ mango_everywhere() {
 printers() {
     local def; def=$(lpstat -d 2>/dev/null | sed -n 's/^system default destination: //p')
     jq -n --arg p "$(lpstat -p 2>/dev/null)" --arg jobs "$(lpstat -o 2>/dev/null)" --arg def "$def" \
-          --arg cups "$(systemctl is-active cups 2>/dev/null)" \
-          --arg scp "$(command -v system-config-printer >/dev/null && echo yes)" '
-        { cups: ($cups == "active"), default: $def, configTool: ($scp == "yes"),
+          --arg cups "$(systemctl is-active cups 2>/dev/null)" '
+        { cups: ($cups == "active"), default: $def,
           printers: ($p | split("\n") | map(select(startswith("printer ")) | capture("^printer (?<name>\\S+) (is |now )?(?<state>[^.]+)")
                      | . + { default: (.name == $def), enabled: (.state | test("disabled") | not) })),
           jobs: ($jobs | split("\n") | map(select(length > 0) | capture("^(?<id>\\S+)\\s+(?<user>\\S+)\\s+(?<size>\\d+)\\s+(?<date>.*)$"))) }'
+}
+
+printer_discover() {
+    lpinfo -l -v 2>/dev/null | jq -R -s '
+        split("Device: ")[1:] | map(split("\n") | map(capture("^\\s*(?<key>[a-z-]+) = (?<value>.*)$")) | from_entries)
+        | map(select(.uri | test("://")) | { uri, name: (.info // .uri), id: (."device-id" // "") })'
+}
+
+printer_options() {
+    lpoptions -p "$1" -l 2>/dev/null | jq -R -s '
+        split("\n") | map(capture("^(?<key>PageSize|Duplex|ColorModel)/(?<label>[^:]+): (?<values>.*)$")
+            | (.values | split(" ")) as $v
+            | { key, label, value: ([$v[] | select(startswith("*")) | ltrimstr("*")] | first // ""),
+                values: [$v[] | ltrimstr("*") | select(startswith("Custom.") | not)] })'
+}
+
+# shortcut: no driver picker, only IPP Everywhere or the best device-id match; the CUPS web page covers the rest.
+printer_add() {
+    local uri=$1 id=$2 name model=everywhere
+    [[ "$uri" =~ ^[a-z0-9+-]+:// ]] || die "invalid printer address"
+    name=$(printf '%s' "$3" | tr -c 'A-Za-z0-9_.-' '_')
+    if [[ ! "$uri" =~ ^(ipps?|dnssd): ]]; then
+        model=$(lpinfo --device-id "$id" -m 2>/dev/null | awk 'NR == 1 { print $1 }')
+        [[ -n "$id" && -n "$model" ]] || die "no driver found, use the CUPS web interface"
+    fi
+    lpadmin -p "${name:-printer}" -E -v "$uri" -m "$model" 2>&1
 }
 
 printer_action() {
@@ -429,6 +454,8 @@ printer_action() {
         default) lpoptions -d "$p" >/dev/null ;;
         test)    lp -d "$p" /usr/share/cups/data/testprint 2>&1 ;;
         cancel)  cancel -a "$p" 2>&1 ;;
+        remove)  lpadmin -x "$p" 2>&1 ;;
+        set)     lpoptions -p "$p" -o "$3=$4" >/dev/null ;;
         *) die "unknown printer action: $act" ;;
     esac
 }
@@ -469,7 +496,7 @@ settings_export() {
 settings_import() {
     local f=$1
     [[ -f "$f" ]] || die "no such file: $f"
-    tar -tzf "$f" | grep -qvE '^(settings\.json|displays\.json|modules\.conf)$' && die "unexpected files in archive"
+    tar -tzf "$f" | grep -vE '^(settings\.json|displays\.json|modules\.conf)$' >/dev/null && die "unexpected files in archive"
     tar -xzf "$f" -C "$HOME/.config/niri-rice" && "$HOME/.local/bin/rp-settings" apply && echo "imported $f"
 }
 
@@ -564,7 +591,10 @@ case "${1:-}" in
     mango-set)     mango_set "${2:-}" "${3:-}" ;;
     mango-everywhere) mango_everywhere "${2:-off}" ;;
     printers)      printers ;;
-    printer)       printer_action "${2:-}" "${3:-}" ;;
+    printer)       printer_action "${@:2}" ;;
+    printer-discover) printer_discover ;;
+    printer-options)  printer_options "${2:-}" ;;
+    printer-add)   printer_add "${2:-}" "${3:-}" "${4:-}" ;;
     backup)        backup ;;
     snapshot)      snapshot "${2:-}" "${3:-root}" "${4:-}" ;;
     settings-export) settings_export "${2:-}" ;;
@@ -573,10 +603,11 @@ case "${1:-}" in
         cat >&2 <<'EOF'
 usage: rp-sys <command> [args]
   read:    info updates dotfiles packages pkginfo search firewall fw-services
-           storage storage-home time locale account privacy gaming printers backup
+           storage storage-home time locale account privacy gaming printers printer-discover
+           printer-options backup
   actions: upgrade upgrade-all upgrade-aur upgrade-flatpak install remove
            remove-orphans keep clean-cache clean fw set-timezone set-ntp
-           set-locale privacy-clear mango-set mango-everywhere printer snapshot
+           set-locale privacy-clear mango-set mango-everywhere printer printer-add snapshot
            settings-export settings-import
 EOF
         exit 1 ;;

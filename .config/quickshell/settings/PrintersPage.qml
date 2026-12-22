@@ -9,6 +9,33 @@ Item {
     required property var host
 
     property var pr: null
+    property var found: null
+    property string optionsFor: ""
+    property var options: []
+
+    function showOptions(name) {
+        optionsFor = optionsFor === name ? "" : name
+        options = []
+        optProc.running = false
+        optProc.command = [Quickshell.env("HOME") + "/.local/bin/rp-sys", "printer-options", name]
+        optProc.running = optionsFor !== ""
+    }
+
+    Process {
+        id: optProc
+        stdout: StdioCollector { onStreamFinished: { try { page.options = JSON.parse(text) } catch (e) {} } }
+    }
+    Process {
+        id: findProc
+        command: [Quickshell.env("HOME") + "/.local/bin/rp-sys", "printer-discover"]
+        stdout: StdioCollector { onStreamFinished: { try { page.found = JSON.parse(text) } catch (e) {} } }
+    }
+    Process {
+        id: addProc
+        stdout: StdioCollector { onStreamFinished: if (text.trim()) page.host.showInfo(text.trim()) }
+        stderr: StdioCollector { onStreamFinished: if (text.trim()) page.host.showError(text.trim()) }
+        onExited: page.reload()
+    }
 
     function reload() { proc.running = false; proc.running = true }
     Component.onCompleted: reload()
@@ -60,25 +87,57 @@ Item {
             }
             Repeater {
                 model: page.pr?.printers ?? []
-                SRow {
+                Column {
+                    id: printerItem
                     required property var modelData
+                    width: col.width
+                SRow {
                     icon: "󰐪"
-                    label: modelData.name + (modelData.default ? "  ·  default" : "")
-                    hint: modelData.state
+                    label: printerItem.modelData.name + (printerItem.modelData.default ? "  ·  default" : "")
+                    hint: printerItem.modelData.state
                     Row {
                         spacing: 8
                         SButton {
-                            visible: !modelData.default
+                            visible: !printerItem.modelData.default
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "󰄬"; text: "Make default"
-                            onClicked: page.printer(["default", modelData.name])
+                            onClicked: page.printer(["default", printerItem.modelData.name])
+                        }
+                        SButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "󰒓"; text: "Options"
+                            onClicked: page.showOptions(printerItem.modelData.name)
+                        }
+                        SButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            danger: true
+                            icon: "󰆴"; text: ""
+                            onClicked: page.printer(["remove", printerItem.modelData.name])
                         }
                         SButton {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "󰐪"; text: "Test page"
-                            onClicked: page.printer(["test", modelData.name])
+                            onClicked: page.printer(["test", printerItem.modelData.name])
                         }
                     }
+                }
+                Repeater {
+                    model: page.optionsFor === printerItem.modelData.name ? page.options : []
+                    SRow {
+                        id: opt
+                        required property var modelData
+                        label: modelData.label
+                        SSegmented {
+                            options: opt.modelData.values.filter(v => opt.modelData.key !== "PageSize"
+                                || v === opt.modelData.value || ["A3", "A4", "A5", "Letter"].includes(v))
+                            current: opt.modelData.value
+                            onPicked: v => {
+                                page.printer(["set", page.optionsFor, opt.modelData.key, v])
+                                page.options = page.options.map(o => o.key === opt.modelData.key ? Object.assign({}, o, { value: v }) : o)
+                            }
+                        }
+                    }
+                }
                 }
             }
 
@@ -108,12 +167,45 @@ Item {
 
             SHeading { text: "SET UP" }
             SRow {
-                label: "Add or configure a printer"
-                hint: "Drivers, paper, duplex — system-config-printer."
+                label: "Add a printer"
+                hint: page.found && page.found.length === 0 ? "Nothing found. Is it on and on the same network?" : "Looks for network and USB printers."
                 SButton {
-                    visible: page.pr?.configTool ?? false
-                    icon: "󰏌"; text: "Open"
-                    onClicked: Quickshell.execDetached(["system-config-printer"])
+                    icon: "󰍉"; text: "Search"
+                    busy: findProc.running
+                    onClicked: findProc.running = true
+                }
+            }
+            Repeater {
+                model: page.found ?? []
+                SRow {
+                    id: cand
+                    required property var modelData
+                    label: modelData.name
+                    hint: modelData.uri
+                    SButton {
+                        icon: "󰐕"; text: "Add"
+                        busy: addProc.running
+                        onClicked: {
+                            addProc.command = [Quickshell.env("HOME") + "/.local/bin/rp-sys", "printer-add",
+                                               cand.modelData.uri, cand.modelData.id, cand.modelData.name]
+                            addProc.running = true
+                        }
+                    }
+                }
+            }
+            SRow {
+                label: "Add by address"
+                hint: "For example ipp://192.168.1.20/ipp/print."
+                STextBox {
+                    width: 280
+                    placeholder: "ipp://…"
+                    commitOnBlur: false
+                    onCommitted: v => {
+                        if (v === "") return
+                        addProc.command = [Quickshell.env("HOME") + "/.local/bin/rp-sys", "printer-add", v, "", "printer"]
+                        addProc.running = true
+                        text = ""
+                    }
                 }
             }
             SRow {
