@@ -313,7 +313,7 @@ Item {
                     width: parent.width
                     leftPadding: 14; rightPadding: 14; bottomPadding: 6
                     text: "Started by niri (start-rice-services.sh) and systemd user units: quickshell, swayidle, kanshi, "
-                        + "nm-applet, blueman-applet, the audio sync daemon and the wallpaper. Edit those in the dotfiles."
+                        + "the audio sync daemon and the wallpaper. Edit those in the dotfiles."
                 }
                 SHeading {
                     visible: page.autostart.some(a => !a.here)

@@ -16,7 +16,7 @@ PanelWindow {
     screen: modelData
 
     readonly property string output: modelData.name
-    readonly property var hiddenTray: ["nm-applet"]
+    readonly property var hiddenTray: []
     readonly property bool hasTray: SystemTray.items.values.some(i => !hiddenTray.includes(i.id))
     readonly property int barHeight: 36
     readonly property int pillHeight: 28

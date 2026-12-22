@@ -40,6 +40,9 @@ PKGS=(
     imagemagick
     ffmpeg
     python
+    python-gobject
+    bluez
+    bluez-utils
 
     jq
     socat
@@ -55,9 +58,7 @@ PKGS=(
     pipewire-audio
     sound-theme-freedesktop
     libpulse
-    pavucontrol
     networkmanager
-    nm-connection-editor
     rsync
     stow
     git
@@ -75,7 +76,6 @@ PKGS=(
     ttf-jetbrains-mono-nerd
     bibata-cursor-theme-bin
     papirus-icon-theme
-    nwg-look
     qt6ct
 
     thunar
@@ -533,7 +533,7 @@ update_units() {
         [[ "$unit" == niri-rice-quickshell.service ]] && continue
         for f in "${UPDATED[@]}"; do
             if [[ "$f" == ".config/systemd/user/$unit" ]] \
-                || systemctl --user cat "$unit" 2>/dev/null | grep -q "^ExecStart=.*${f##*/}"; then
+                || systemctl --user cat "$unit" 2>/dev/null | grep "^ExecStart=.*${f##*/}" >/dev/null; then
                 restart+=("$unit"); break
             fi
         done

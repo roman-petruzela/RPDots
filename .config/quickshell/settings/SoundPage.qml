@@ -350,11 +350,10 @@ Item {
                 }
             }
             SRow {
-                label: "More audio tools"
-                hint: "pavucontrol for everything else, Easy Effects for EQ and filters."
+                label: "Equalizer"
+                hint: "Easy Effects: EQ and filters."
                 Row {
                     spacing: 8
-                    SButton { icon: "󰕾"; text: "pavucontrol"; onClicked: Quickshell.execDetached(["pavucontrol"]) }
                     SButton { icon: "󰺢"; text: "Easy Effects"; onClicked: Quickshell.execDetached(["easyeffects"]) }
                 }
             }
