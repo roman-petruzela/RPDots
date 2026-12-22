@@ -18,6 +18,11 @@ Scope {
         { id: "bluetooth", group: "CONNECTIONS", icon: "󰂯", label: "Bluetooth", view: "bluetooth",
           keywords: "pair devices headphones controller battery" },
         { id: "appearance", group: "PERSONALIZATION", icon: "󰏘", label: "Appearance", sections: [
+            { title: "ICONS & FONT", rows: [
+                { key: "look.icons", label: "Icon theme", hint: "Running apps may need a restart; the shell's own icons stay." },
+                { key: "look.font", label: "Interface font" },
+                { key: "look.font_size", label: "Font size" },
+            ]},
             { title: "WINDOWS", rows: [
                 { key: "niri.gaps", label: "Gaps", hint: "Space between windows and around the screen edge.", suffix: " px" },
                 { key: "niri.corner_radius", label: "Corner radius", hint: "Rounds and clips every window.", suffix: " px", zero: "Off" },
@@ -175,7 +180,7 @@ Scope {
           keywords: "blue light warm color temperature evening wlsunset redshift" },
         { id: "accessibility", group: "PERSONALIZATION", icon: "󰖷", label: "Accessibility", sections: [
             { title: "VISION", rows: [
-                { key: "a11y.text_scale", label: "Text size", hint: "Scales text in GTK apps (Thunar, pavucontrol…), live.", percent: true, step: 0.05 },
+                { key: "a11y.text_scale", label: "Text size", hint: "Scales text in GTK apps (Thunar, Zed…), live.", percent: true, step: 0.05 },
                 { key: "cursor.size", label: "Cursor size", suffix: " px", step: 2 },
                 { key: "niri.focus_ring_width", label: "Focus ring", hint: "A thicker ring makes the focused window easier to spot.", suffix: " px", zero: "Off" },
                 { kind: "button", action: "orca", label: "Screen reader", hint: "Orca reads the screen aloud (needs the orca package). Super+Alt+S toggles it too.", icon: "󰗅", text: "Start / stop" },
@@ -217,8 +222,7 @@ Scope {
           keywords: "print cups queue scanner" },
         { id: "gaming", icon: "󰊴", label: "Gaming", view: "gaming",
           keywords: "gamemode mangohud fps overlay steam gamescope" },
-        { id: "tools", group: "SYSTEM", icon: "󰒓", label: "Tools", sections: [
-            { title: "SYSTEM TOOLS", rows: [ { kind: "tools" } ]},
+        { id: "tools", group: "SYSTEM", icon: "󰒓", label: "Maintenance", sections: [
             { title: "MAINTENANCE", rows: [
                 { kind: "button", action: "reset", label: "Reset everything", hint: "Forget everything set in this window (settings.json).", icon: "󰦛", text: "Reset" },
                 { kind: "button", action: "dotfiles", label: "Open dotfiles", hint: "The dotfiles repository in yazi", icon: "󰉋", text: "Open" },
@@ -288,7 +292,6 @@ Scope {
             property string error: ""
             property string powerMode: "?"
             property string powerSource: ""
-            property var tools: []
             property bool applyingTheme: false
             property string query: ""
             property var updatesCache: null
@@ -327,8 +330,6 @@ Scope {
                 dumpProc.running = true
                 powerProc.running = false
                 powerProc.running = true
-                toolsProc.running = false
-                toolsProc.running = true
             }
 
             property bool errorIsInfo: false
@@ -470,28 +471,6 @@ Scope {
                 { id: "balanced", icon: "󰗑", label: "Balanced", hint: "Everyday default" },
                 { id: "gaming",   icon: "󰊴", label: "Gaming",   hint: "Full power, dGPU clock floor, video wallpaper suspended" },
             ]
-
-            readonly property var toolList: [
-                { cmd: "pavucontrol",          icon: "󰕾", label: "Volume control",      hint: "pavucontrol" },
-                { cmd: "blueman-manager",      icon: "󰂯", label: "Bluetooth",           hint: "blueman" },
-                { cmd: "nm-connection-editor", icon: "󰛳", label: "Network connections", hint: "nm-connection-editor" },
-                { cmd: "wdisplays",            icon: "󰍹", label: "Displays",            hint: "wdisplays (kanshi keeps profiles)" },
-                { cmd: "nwg-look",             icon: "󰉼", label: "GTK appearance",      hint: "nwg-look — icons, fonts" },
-                { cmd: "qt6ct",                icon: "󰙯", label: "Qt appearance",       hint: "qt6ct" },
-                { cmd: "btop",                 icon: "󰍛", label: "System monitor",      hint: "btop in kitty", term: true },
-            ]
-
-            Process {
-                id: toolsProc
-                command: ["bash", "-c", "for c in " + root.toolList.map(t => t.cmd).join(" ")
-                    + "; do command -v \"$c\" >/dev/null && echo \"$c\"; done"]
-                stdout: StdioCollector {
-                    onStreamFinished: {
-                        const have = text.split("\n")
-                        root.tools = root.toolList.filter(t => have.includes(t.cmd))
-                    }
-                }
-            }
 
             Process {
                 id: themeProc
@@ -654,21 +633,6 @@ Scope {
                             SToggle {
                                 checked: root.powerMode === modelData.id
                                 onToggled: root.setPower(modelData.id)
-                            }
-                        }
-                    }
-
-                    Repeater {
-                        model: rd.kind === "tools" ? root.tools : []
-                        SRow {
-                            required property var modelData
-                            icon: modelData.icon
-                            label: modelData.label
-                            hint: modelData.hint
-                            SButton {
-                                icon: "󰏌"; text: "Open"
-                                onClicked: Quickshell.execDetached(modelData.term
-                                    ? ["kitty", "-e", modelData.cmd] : [modelData.cmd])
                             }
                         }
                     }

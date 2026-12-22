@@ -75,6 +75,9 @@ cursor.theme|enum|Bibata-Modern-Ice|@cursors
 cursor.size|int|24|16|64
 cursor.hide_typing|bool|false
 cursor.hide_after|int|0|0|60
+look.icons|enum|Papirus-Dark|@icons
+look.font|enum|Adwaita Sans|@fonts
+look.font_size|int|11|8|18
 bar.claude|bool|true
 bar.cava|int|12|0|40
 bar.clock|enum|dd.MM. HH:mm|dd.MM. HH:mm,HH:mm,HH:mm:ss,ddd dd.MM. HH:mm,dddd d. MMMM HH:mm,hh:mm AP,yyyy-MM-dd HH:mm
@@ -120,8 +123,24 @@ cursor_themes() {
     done | sort -u | paste -sd, -
 }
 
+icon_themes() {
+    local d
+    for d in /usr/share/icons/* "$HOME"/.local/share/icons/* "$HOME"/.icons/*; do
+        grep '^Directories=' "$d/index.theme" >/dev/null 2>&1 && basename "$d"
+    done | grep -vx hicolor | sort -u | paste -sd, -
+}
+
+font_families() {
+    fc-list --format '%{family[0]}\n' | grep -v ',' | sort -u | paste -sd, -
+}
+
 options() {
-    [[ "${A[$1]}" == "@cursors" ]] && cursor_themes || echo "${A[$1]}"
+    case "${A[$1]}" in
+        @cursors) cursor_themes ;;
+        @icons)   icon_themes ;;
+        @fonts)   font_families ;;
+        *)        echo "${A[$1]}" ;;
+    esac
 }
 
 store_json() {
@@ -389,6 +408,23 @@ apply_cursor() {
     return 0
 }
 
+apply_look() {
+    local icons=${V[look.icons]} font="${V[look.font]} ${V[look.font_size]}" f
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null
+        gsettings set org.gnome.desktop.interface font-name "$font" 2>/dev/null
+    fi
+    for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+        [[ -f "$f" ]] || continue
+        sed -i -e "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/" \
+               -e "s/^gtk-font-name=.*/gtk-font-name=$font/" "$f"
+    done
+    for f in "$HOME/.config/qt5ct/qt5ct.conf" "$HOME/.config/qt6ct/qt6ct.conf"; do
+        [[ -f "$f" ]] && sed -i "s/^icon_theme=.*/icon_theme=$icons/" "$f"
+    done
+    return 0
+}
+
 start_idle() {
     command -v swayidle >/dev/null 2>&1 || return 0
     local pidfile="$PID_DIR/swayidle.pid" pid args=(-w)
@@ -423,6 +459,7 @@ apply_for() {
     case "$1" in
         niri.*|input.*|theme.spotify_opacity) apply_kdl ;;
         cursor.*) apply_kdl && apply_cursor ;;
+        look.*) apply_look ;;
         theme.terminal_*) apply_kitty ;;
         notify.*) apply_notify ;;
         idle.*) start_idle ;;
@@ -513,6 +550,7 @@ case "${1:-dump}" in
             load
             apply_all || { write_store <<<"$prev"; exit 1; }
             apply_cursor
+            apply_look
             start_idle
             start_nightlight
         fi ;;
