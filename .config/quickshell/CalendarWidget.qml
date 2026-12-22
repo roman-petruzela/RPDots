@@ -8,7 +8,6 @@ Item {
     property int cell: 26
     property int viewYear:  (new Date()).getFullYear()
     property int viewMonth: (new Date()).getMonth()
-    readonly property var today: new Date()
 
     readonly property var monthNames: [
         "January","February","March","April","May","June",
@@ -27,6 +26,7 @@ Item {
         for (var i = first - 1; i > 0; i--)
             calModel.append({ d: prev - i + 1, cur: false, now: false })
 
+        var today = new Date()
         var ty = today.getFullYear(), tm = today.getMonth(), td = today.getDate()
         for (var day = 1; day <= dim; day++)
             calModel.append({ d: day, cur: true, now: (viewYear===ty && viewMonth===tm && day===td) })
