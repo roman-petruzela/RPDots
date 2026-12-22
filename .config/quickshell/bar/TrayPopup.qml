@@ -13,7 +13,9 @@ BarPopup {
     alignRight: true
     grabFocus: true
 
-    function toggle() { if (open) dismiss(); else show() }
+    function toggle() { if (visible && open) dismiss(); else show() }
+    onOpenChanged: if (!open) trayMenu.dismiss()
+    onVisibleChanged: if (!visible) trayMenu.visible = false
 
     Grid {
         columns: 5

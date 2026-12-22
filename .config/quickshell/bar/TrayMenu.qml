@@ -22,6 +22,8 @@ PopupWindow {
 
     function toggleAt(item, handle, title) {
         if (visible && open && owner === item) { dismiss(); return }
+        closeSub()
+        hoverOpen.stop()
         owner = item
         subKeys = ({})
         menuHandle = handle
@@ -29,10 +31,14 @@ PopupWindow {
         anchor.item = item
         anchor.rect.x = item.width / 2 - implicitWidth / 2
         anchor.rect.y = item.height + 8
+        anchor.adjustment = PopupAdjustment.SlideX | PopupAdjustment.FlipY
         show()
+        anchor.updateAnchor()
     }
 
-    function show() { hideTimer.stop(); visible = true; open = true }
+    onImplicitWidthChanged: if (isRoot && owner) anchor.rect.x = owner.width / 2 - implicitWidth / 2
+
+    function show() { hideTimer.stop(); leaveClose.stop(); visible = true; open = true }
     function dismiss() { if (!visible) return; open = false; closeSub(); hideTimer.restart() }
     Timer { id: hideTimer; interval: 140; onTriggered: if (!menu.open) menu.visible = false }
 
@@ -59,6 +65,7 @@ PopupWindow {
         m.anchor.adjustment = PopupAdjustment.FlipX | PopupAdjustment.SlideY
         m.subKeys = ({})
         m.show()
+        m.anchor.updateAnchor()
         subEntry = entry
     }
 
@@ -67,7 +74,8 @@ PopupWindow {
         subEntry = null
     }
 
-    onVisibleChanged: if (!visible) { open = false; closeSub() }
+    // visible = false also drops the wish to be visible, else a hidden parent revives this popup later
+    onVisibleChanged: if (!visible) { visible = false; open = false; closeSub() }
 
     grabFocus: isRoot
     color: "transparent"
