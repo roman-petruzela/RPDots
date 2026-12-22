@@ -464,17 +464,21 @@ PanelWindow {
                     wanted: drivesArea.containsMouse && !drivesPopup.visible
                 }
             }
-            Text {
+            Item {
                 id: trayItem
                 visible: bar.hasTray
                 anchors.verticalCenter: parent.verticalCenter
-                text: "\uf078"
-                font.family: bar.fontFamily
-                font.pixelSize: 12
-                rotation: trayPopup.open ? 180 : 0
-                Behavior on rotation { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutCubic } }
-                color: trayArea.containsMouse || trayPopup.open ? Colors.primary : Colors.onSurface
-                Behavior on color { ColorAnimation { duration: bar.animFast } }
+                width: chevron.implicitWidth; height: chevron.implicitHeight
+                Text {
+                    id: chevron
+                    text: "\uf078"
+                    font.family: bar.fontFamily
+                    font.pixelSize: 12
+                    rotation: trayPopup.open ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutCubic } }
+                    color: trayArea.containsMouse || trayPopup.open ? Colors.primary : Colors.onSurface
+                    Behavior on color { ColorAnimation { duration: bar.animFast } }
+                }
                 MouseArea {
                     id: trayArea
                     anchors.fill: parent
