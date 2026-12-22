@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""BlueZ pairing agent and NetworkManager secret agent for quickshell.
+
+stdout: one JSON prompt (or {"close": id}) per line; stdin: {"id", "ok", "values"}.
+"""
+import itertools
+import json
+import sys
+
+from gi.repository import Gio, GLib
+
+BT_PATH = "/rp/agent"
+NM_PATH = "/org/freedesktop/NetworkManager/SecretAgent"
+NM_NAME = "org.freedesktop.NetworkManager"
+NM_ERR = NM_NAME + ".SecretAgent."
+WIFI = "802-11-wireless-security"
+
+XML = """
+<node>
+ <interface name="org.bluez.Agent1">
+  <method name="Release"/>
+  <method name="RequestPinCode"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="DisplayPinCode"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="RequestPasskey"><arg type="o" direction="in"/><arg type="u" direction="out"/></method>
+  <method name="DisplayPasskey"><arg type="o" direction="in"/><arg type="u" direction="in"/><arg type="q" direction="in"/></method>
+  <method name="RequestConfirmation"><arg type="o" direction="in"/><arg type="u" direction="in"/></method>
+  <method name="RequestAuthorization"><arg type="o" direction="in"/></method>
+  <method name="AuthorizeService"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="Cancel"/>
+ </interface>
+ <interface name="org.freedesktop.NetworkManager.SecretAgent">
+  <method name="GetSecrets">
+   <arg type="a{sa{sv}}" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/>
+   <arg type="as" direction="in"/><arg type="u" direction="in"/><arg type="a{sa{sv}}" direction="out"/>
+  </method>
+  <method name="CancelGetSecrets"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
+  <method name="SaveSecrets"><arg type="a{sa{sv}}" direction="in"/><arg type="o" direction="in"/></method>
+  <method name="DeleteSecrets"><arg type="a{sa{sv}}" direction="in"/><arg type="o" direction="in"/></method>
+ </interface>
+</node>
+"""
+
+
+def secret_keys(setting, conn, hints):
+    if setting == WIFI:
+        mgmt = conn.get(WIFI, {}).get("key-mgmt", "")
+        if mgmt in ("wpa-psk", "sae"):
+            return ["psk"]
+        return ["wep-key0"] if mgmt == "none" else []
+    if setting == "vpn":
+        keys = [h for h in hints if not h.startswith("x-vpn-message:")]
+        return keys or ["password"]
+    if setting == "wireguard":
+        return ["private-key"]
+    return []
+
+
+def secrets_reply(setting, values):
+    if setting == "vpn":
+        inner = {"secrets": GLib.Variant("a{ss}", values)}
+    else:
+        inner = {k: GLib.Variant("s", v) for k, v in values.items()}
+    return GLib.Variant("(a{sa{sv}})", ({setting: inner},))
+
+
+class Agent:
+    def __init__(self, bus):
+        self.bus = bus
+        self.ids = itertools.count(1)
+        self.pending = {}
+        node = Gio.DBusNodeInfo.new_for_xml(XML)
+        bus.register_object(BT_PATH, node.interfaces[0], self.bluez, None, None)
+        bus.register_object(NM_PATH, node.interfaces[1], self.nm, None, None)
+        for name, register in (("org.bluez", self.register_bluez), (NM_NAME, self.register_nm)):
+            Gio.bus_watch_name_on_connection(
+                bus, name, Gio.BusNameWatcherFlags.NONE, lambda *_, r=register: r(), None)
+        bus.signal_subscribe("org.bluez", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                             None, "org.bluez.Device1", Gio.DBusSignalFlags.NONE, self.device_changed)
+
+    def call(self, dest, path, iface, method, args):
+        try:
+            self.bus.call_sync(dest, path, iface, method, args, None, Gio.DBusCallFlags.NONE, 5000, None)
+        except GLib.Error as e:
+            print(f"rp-agent: {method}: {e.message}", file=sys.stderr, flush=True)
+
+    def register_bluez(self):
+        mgr = ("org.bluez", "/org/bluez", "org.bluez.AgentManager1")
+        self.call(*mgr, "RegisterAgent", GLib.Variant("(os)", (BT_PATH, "KeyboardDisplay")))
+        self.call(*mgr, "RequestDefaultAgent", GLib.Variant("(o)", (BT_PATH,)))
+
+    def register_nm(self):
+        self.call(NM_NAME, "/org/freedesktop/NetworkManager/AgentManager", NM_NAME + ".AgentManager",
+                  "RegisterWithCapabilities", GLib.Variant("(su)", ("cz.rp.agent", 1)))
+
+    def emit(self, msg):
+        print(json.dumps(msg), flush=True)
+
+    def ask(self, source, done, message, fields=(), code="", button="OK", key=None):
+        i = next(self.ids)
+        self.pending[i] = (source, done, key)
+        self.emit({"id": i, "source": source, "message": message, "code": code, "button": button,
+                   "fields": [{"key": k, "label": label} for k, label in fields]})
+
+    def close(self, match):
+        for i, (source, done, key) in list(self.pending.items()):
+            if match(source, key):
+                del self.pending[i]
+                self.emit({"close": i})
+                if done:
+                    done(False, {})
+
+    def device_changed(self, _bus, _sender, path, _iface, _signal, params):
+        if params.unpack()[1].get("Paired"):
+            self.close(lambda s, k: s == "bluetooth" and k == path)
+
+    def device_name(self, path):
+        try:
+            res = self.bus.call_sync("org.bluez", path, "org.freedesktop.DBus.Properties", "Get",
+                                     GLib.Variant("(ss)", ("org.bluez.Device1", "Alias")),
+                                     None, Gio.DBusCallFlags.NONE, 2000, None)
+            return res.unpack()[0]
+        except GLib.Error:
+            return path.rsplit("dev_", 1)[-1].replace("_", ":")
+
+    def bluez(self, _bus, _sender, _path, _iface, method, params, inv):
+        args = params.unpack()
+        if method in ("Release", "Cancel"):
+            self.close(lambda s, k: s == "bluetooth")
+            return inv.return_value(None)
+        path = args[0]
+        name = self.device_name(path)
+
+        def finish(value_of):
+            def done(ok, values):
+                try:
+                    if not ok:
+                        raise ValueError
+                    inv.return_value(value_of(values))
+                except (ValueError, KeyError, OverflowError):
+                    inv.return_dbus_error("org.bluez.Error.Rejected", "rejected")
+            return done
+
+        if method == "RequestPinCode":
+            self.ask("bluetooth", finish(lambda v: GLib.Variant("(s)", (v["pin"],))),
+                     f"Enter the PIN for {name}", [("pin", "PIN")], button="Pair", key=path)
+        elif method == "RequestPasskey":
+            self.ask("bluetooth", finish(lambda v: GLib.Variant("(u)", (int(v["pin"]),))),
+                     f"Enter the passkey for {name}", [("pin", "Passkey")], button="Pair", key=path)
+        elif method in ("DisplayPinCode", "DisplayPasskey"):
+            code = args[1] if method == "DisplayPinCode" else f"{args[1]:06d}"
+            self.close(lambda s, k: s == "bluetooth" and k == path)
+            self.ask("bluetooth", None, f"Type this on {name}, then press Enter", code=code, key=path)
+            inv.return_value(None)
+        elif method == "RequestConfirmation":
+            self.ask("bluetooth", finish(lambda v: None), f"Does {name} show the same code?",
+                     code=f"{args[1]:06d}", button="Yes, pair", key=path)
+        elif method == "RequestAuthorization":
+            self.ask("bluetooth", finish(lambda v: None), f"Allow {name} to pair?", button="Allow", key=path)
+        elif method == "AuthorizeService":
+            self.ask("bluetooth", finish(lambda v: None), f"Allow {name} to connect? (service {args[1][:8]})",
+                     button="Allow", key=path)
+
+    def nm(self, _bus, _sender, _path, _iface, method, params, inv):
+        if method in ("SaveSecrets", "DeleteSecrets"):
+            return inv.return_value(None)
+        if method == "CancelGetSecrets":
+            key = params.unpack()
+            self.close(lambda s, k: s == "network" and k == key)
+            return inv.return_value(None)
+        conn, path, setting, hints, flags = params.unpack()
+        keys = secret_keys(setting, conn, hints)
+        if not keys or not flags & 1:
+            return inv.return_dbus_error(NM_ERR + "NoSecrets", "no secrets")
+
+        def done(ok, values):
+            if ok and all(values.get(k) for k in keys):
+                inv.return_value(secrets_reply(setting, {k: values[k] for k in keys}))
+            else:
+                inv.return_dbus_error(NM_ERR + "UserCanceled", "cancelled")
+
+        labels = {"psk": "Password", "wep-key0": "WEP key", "password": "Password",
+                  "private-key": "Private key", "cert-pass": "Certificate password"}
+        name = conn.get("connection", {}).get("id", "network")
+        self.ask("network", done, f"Password required for {name}",
+                 [(k, labels.get(k, k)) for k in keys], button="Connect", key=(path, setting))
+
+    def answer(self, fd, _cond):
+        line = sys.stdin.readline()
+        if not line:
+            self.loop.quit()
+            return False
+        try:
+            msg = json.loads(line)
+            _source, done, _key = self.pending.pop(msg["id"])
+        except (ValueError, KeyError, TypeError):
+            return True
+        if done:
+            done(bool(msg.get("ok")), msg.get("values") or {})
+        return True
+
+    def run(self):
+        self.loop = GLib.MainLoop()
+        GLib.io_add_watch(0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.answer)
+        self.loop.run()
+
+
+def selftest():
+    psk = {WIFI: {"key-mgmt": "wpa-psk"}}
+    assert secret_keys(WIFI, psk, []) == ["psk"]
+    assert secret_keys(WIFI, {WIFI: {"key-mgmt": "wpa-eap"}}, []) == []
+    assert secret_keys("802-1x", {}, []) == []
+    assert secret_keys("vpn", {}, ["x-vpn-message:hi", "cert-pass"]) == ["cert-pass"]
+    assert secrets_reply(WIFI, {"psk": "x"}).unpack() == ({WIFI: {"psk": "x"}},)
+    assert secrets_reply("vpn", {"password": "x"}).unpack() == ({"vpn": {"secrets": {"password": "x"}}},)
+    print("ok")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+    else:
+        Agent(Gio.bus_get_sync(Gio.BusType.SYSTEM, None)).run()

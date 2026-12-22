@@ -207,6 +207,7 @@ ShellRoot {
     Settings { id: settingsWindow }
 
     PolkitDialog {}
+    AgentDialog {}
 
     LockScreen { id: lockScreen }
     IdentifyOverlay { id: identify }

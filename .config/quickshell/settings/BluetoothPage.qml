@@ -53,6 +53,11 @@ Item {
             : drHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
         HoverHandler { id: drHover }
+        property bool wantTrust: false
+        Connections {
+            target: dr.dev
+            function onPairedChanged() { if (dr.wantTrust && dr.dev.paired) dr.dev.trusted = true }
+        }
 
         Text {
             id: drIcon
@@ -114,7 +119,11 @@ Item {
                 width: 128
                 icon: dr.dev.pairing ? "󰜺" : "󰌘"
                 text: dr.dev.pairing ? "Cancel" : "Pair"
-                onClicked: dr.dev.pairing ? dr.dev.cancelPair() : dr.dev.pair()
+                onClicked: {
+                    if (dr.dev.pairing) return dr.dev.cancelPair()
+                    dr.wantTrust = true
+                    dr.dev.pair()
+                }
             }
         }
     }
@@ -225,11 +234,6 @@ Item {
                         checked: page.adapter?.discoverable ?? false
                         onToggled: v => page.adapter.discoverable = v
                     }
-                }
-                SRow {
-                    label: "Blueman"
-                    hint: "File transfer, network sharing and the other extras."
-                    SButton { icon: "󰏌"; text: "Open"; onClicked: Quickshell.execDetached(["blueman-manager"]) }
                 }
             }
         }
