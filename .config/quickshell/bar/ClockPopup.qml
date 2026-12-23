@@ -1,6 +1,7 @@
 import QtQuick
 import ".."
 import "../Colors.js" as Colors
+import qs
 
 BarPopup {
     id: pop
@@ -30,15 +31,15 @@ BarPopup {
             spacing: 2
             Text {
                 text: Qt.formatTime(pop.now, "HH:mm:ss")
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 20
                 font.weight: Font.DemiBold
                 color: Colors.onSurface
             }
             Text {
                 text: Qt.formatDate(pop.now, "dddd d. MMMM yyyy")
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
+                font.family: Style.font
+                font.pixelSize: Style.caption
                 color: Colors.primary
             }
         }

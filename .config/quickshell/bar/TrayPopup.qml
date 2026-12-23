@@ -3,12 +3,13 @@ import Quickshell.Services.SystemTray
 import QtQuick
 import QtQuick.Effects
 import "../Colors.js" as Colors
+import qs
 
 BarPopup {
     id: pop
     required property var hidden
     required property var trayMenu
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     padding: 8
     alignRight: true
     grabFocus: true
@@ -30,9 +31,9 @@ BarPopup {
                 readonly property string title: modelData.tooltipTitle || modelData.title || modelData.id
                 visible: !pop.hidden.includes(modelData.id)
                 width: 32; height: 32
-                radius: 8
+                radius: Style.radiusS
                 color: area.containsMouse ? Qt.alpha(Colors.primary, 0.18) : "transparent"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
 
                 Item {
                     anchors.centerIn: parent
@@ -64,7 +65,7 @@ BarPopup {
                             anchors.centerIn: parent
                             text: ti.title.charAt(0).toUpperCase()
                             font.family: pop.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Style.caption
                             font.weight: Font.Bold
                             color: Colors.primary
                         }

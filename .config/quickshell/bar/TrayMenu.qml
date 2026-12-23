@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import QtQuick
 import ".."
 import "../Colors.js" as Colors
+import qs
 
 PopupWindow {
     id: menu
@@ -94,7 +95,7 @@ PopupWindow {
     implicitHeight: col.implicitHeight + 16
     function clean(t) { return (t || "").replace(/_(?=[^_])/g, "") }
 
-    FontMetrics { id: fm; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: menu.fontSize }
+    FontMetrics { id: fm; font.family: Style.font; font.pixelSize: menu.fontSize }
 
     QsMenuOpener { id: opener; menu: menu.menuHandle }
 
@@ -136,9 +137,9 @@ PopupWindow {
                 width: parent.width
                 text: menu.heading
                 elide: Text.ElideRight
-                font.pixelSize: 11
+                font.pixelSize: Style.caption
                 font.weight: Font.Medium
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 color: Colors.primary
                 leftPadding: 10
                 topPadding: 2
@@ -173,10 +174,10 @@ PopupWindow {
                     Rectangle {
                         visible: !row.e.isSeparator
                         anchors.fill: parent
-                        radius: 8
+                        radius: Style.radiusS
                         color: (rowHover.hovered || row.subOpen) && row.e.enabled ? Qt.alpha(Colors.primary, 0.16)
                             : "transparent"
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: Style.fast } }
 
                         Item {
                             id: lead
@@ -193,7 +194,7 @@ PopupWindow {
                             anchors { left: lead.right; leftMargin: menu.hasLead ? 8 : 10; right: arrow.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                             text: menu.clean(row.e.text)
                             elide: Text.ElideRight
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Style.font
                             font.pixelSize: row.e.enabled ? menu.fontSize : 11
                             font.weight: row.checked ? Font.DemiBold : Font.Normal
                             color: !row.e.enabled ? Qt.alpha(Colors.onSurfaceVariant, 0.6)
@@ -204,8 +205,8 @@ PopupWindow {
                             visible: menu.isSub(row.e) || row.checked
                             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: String.fromCodePoint(menu.isSub(row.e) ? 0xf0141 : 0xf012c)
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 13
+                            font.family: Style.font
+                            font.pixelSize: Style.body
                             color: row.subOpen || row.checked ? Colors.primary : Colors.onSurfaceVariant
                         }
 

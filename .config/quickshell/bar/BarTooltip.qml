@@ -1,5 +1,6 @@
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 BarPopup {
     id: tip
@@ -19,7 +20,7 @@ BarPopup {
 
     Text {
         text: tip.text
-        font.family: "JetBrainsMono Nerd Font Mono"
+        font.family: Style.monoFont
         font.pixelSize: 12
         color: Colors.onSurface
         lineHeight: 1.1

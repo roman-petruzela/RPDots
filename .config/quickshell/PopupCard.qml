@@ -1,14 +1,15 @@
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Rectangle {
     id: card
 
     property bool shown: true
-    readonly property int openDuration: 200
-    readonly property int closeDuration: 140
+    readonly property int openDuration: Style.normal
+    readonly property int closeDuration: Style.fast
 
-    radius: 16
+    radius: Style.radiusL
     color: Qt.alpha(Colors.surfaceContainer, 0.94)
     border.width: 1
     border.color: Colors.outlineVariant
@@ -18,5 +19,5 @@ Rectangle {
         y: card.shown ? 0 : -20
         Behavior on y { NumberAnimation { duration: card.shown ? card.openDuration : card.closeDuration; easing.type: Easing.OutCubic } }
     }
-    Behavior on opacity { NumberAnimation { duration: card.shown ? 160 : card.closeDuration } }
+    Behavior on opacity { NumberAnimation { duration: card.shown ? Style.fast : card.closeDuration } }
 }

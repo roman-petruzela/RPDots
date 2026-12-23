@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs
 
 Item {
     id: root
@@ -9,8 +10,8 @@ Item {
 
     property real fromScale: 0.94
     property real toScaleOnClose: 0.97
-    property int openDuration: 220
-    property int closeDuration: 140
+    property int openDuration: Style.normal
+    property int closeDuration: Style.fast
 
     property real t: 0
     property bool closing: false

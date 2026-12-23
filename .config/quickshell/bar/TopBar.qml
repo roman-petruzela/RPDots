@@ -5,6 +5,7 @@ import Quickshell.Services.SystemTray
 import QtQuick
 import QtQuick.Effects
 import "../Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: bar
@@ -22,9 +23,9 @@ PanelWindow {
     readonly property int pillHeight: 28
     readonly property int edge: 8
     readonly property int gap: 6
-    readonly property int animFast: 120
-    readonly property int animMove: 220
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property int animFast: Style.fast
+    readonly property int animMove: Style.normal
+    readonly property string fontFamily: Style.font
 
     color: "transparent"
     anchors { left: true; right: true; top: true }
@@ -126,7 +127,7 @@ PanelWindow {
         signal wheel(int dir)
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         font.family: bar.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Style.body
         color: area.containsMouse && clickable ? Colors.primary : baseColor
         Behavior on color { ColorAnimation { duration: bar.animFast } }
         MouseArea {
@@ -227,7 +228,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.windowTitle
                 font.family: bar.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Style.body
                 color: Colors.onSurface
             }
         }
@@ -267,7 +268,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.barData.playing ? "\u{f03e4}" : "\u{f040a}"
                 font.family: bar.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Style.body
                 color: Colors.primary
             }
             Text {
@@ -276,7 +277,7 @@ PanelWindow {
                 elide: Text.ElideRight
                 text: mediaPill.track
                 font.family: bar.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Style.body
                 color: Colors.onSurface
             }
         }
@@ -310,7 +311,7 @@ PanelWindow {
             textFormat: Text.StyledText
             text: "<font color=\"" + Colors.primary + "\">\uf017</font>&nbsp;" + Qt.formatDateTime(bar.now, bar.clockFormat)
             font.family: bar.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Style.body
             font.weight: Font.DemiBold
             color: Colors.onSurface
         }
@@ -416,7 +417,7 @@ PanelWindow {
                 clickable: true
                 onLeftClicked: bar.sh(bar.bin + "rp-shell power toggle")
                 SequentialAnimation on opacity {
-                    running: batt.low
+                    running: batt.low && Style.animations
                     loops: Animation.Infinite
                     onRunningChanged: if (!running) batt.opacity = 1
                     NumberAnimation { to: 0.4; duration: batt.pct <= 15 ? 400 : 750 }

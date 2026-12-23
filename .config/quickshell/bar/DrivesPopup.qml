@@ -2,13 +2,14 @@ import Quickshell
 import QtQuick
 import ".."
 import "../Colors.js" as Colors
+import qs
 
 BarPopup {
     id: pop
     required property var devices
     property bool targetHovered: false
     readonly property bool anyHovered: targetHovered || hovered
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     padding: 10
     alignRight: true
     grabFocus: true
@@ -43,7 +44,7 @@ BarPopup {
         signal clicked()
         width: 26; height: 26; radius: 8
         color: ibHover.hovered ? Qt.alpha(danger ? Colors.errorColor : Colors.primary, 0.18) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Style.fast } }
         opacity: pop.devices.busy ? 0.5 : 1
         Text {
             anchors.centerIn: parent
@@ -93,7 +94,7 @@ BarPopup {
                         Text {
                             text: pop.human(drive.modelData.size) + (drive.modelData.bus ? " · " + drive.modelData.bus.toUpperCase() : "")
                             font.family: pop.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Style.caption
                             color: Colors.onSurfaceVariant
                         }
                     }
@@ -113,9 +114,9 @@ BarPopup {
                         readonly property bool mounted: modelData.mount !== ""
                         width: drive.width
                         height: 30
-                        radius: 8
+                        radius: Style.radiusS
                         color: partHover.hovered ? Qt.alpha(Colors.primary, 0.14) : "transparent"
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: Style.fast } }
                         HoverHandler { id: partHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
                             onTapped: {
@@ -128,7 +129,7 @@ BarPopup {
                             anchors { left: parent.left; leftMargin: 32; verticalCenter: parent.verticalCenter }
                             text: part.mounted ? "\u{f0770}" : "\u{f0256}"
                             font.family: pop.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Style.body
                             color: part.mounted ? Colors.tertiary : Colors.onSurfaceVariant
                         }
                         Text {
@@ -138,7 +139,7 @@ BarPopup {
                             textFormat: Text.StyledText
                             elide: Text.ElideRight
                             font.family: pop.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Style.caption
                             color: partHover.hovered ? Colors.primary : Colors.onSurface
                         }
                         IconBtn {
@@ -159,7 +160,7 @@ BarPopup {
             wrapMode: Text.Wrap
             text: pop.devices.error
             font.family: pop.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Style.caption
             color: Colors.errorColor
         }
 
@@ -168,7 +169,7 @@ BarPopup {
         Rectangle {
             width: parent.width
             height: 28
-            radius: 8
+            radius: Style.radiusS
             color: setHover.hovered ? Qt.alpha(Colors.primary, 0.14) : "transparent"
             HoverHandler { id: setHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
@@ -181,7 +182,7 @@ BarPopup {
                 anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 text: "\u{f0493}  Devices…"
                 font.family: pop.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Style.caption
                 color: setHover.hovered ? Colors.primary : Colors.onSurfaceVariant
             }
         }
