@@ -9,7 +9,6 @@ BarPopup {
     required property var devices
     property bool targetHovered: false
     readonly property bool anyHovered: targetHovered || hovered
-    readonly property string fontFamily: Style.font
     padding: 10
     alignRight: true
     grabFocus: true
@@ -49,8 +48,10 @@ BarPopup {
         Text {
             anchors.centerIn: parent
             text: ib.icon
-            font.family: pop.fontFamily
-            font.pixelSize: 14
+            font.family: Style.iconFont
+            width: Math.round(font.pixelSize * 1.3)
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Style.callout
             color: ib.danger ? Colors.errorColor : Colors.onSurfaceVariant
         }
         HoverHandler { id: ibHover; cursorShape: Qt.PointingHandCursor }
@@ -76,7 +77,9 @@ BarPopup {
                         id: dIcon
                         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                         text: drive.modelData.bus === "usb" ? "\u{f129e}" : "\u{f02ca}"
-                        font.family: pop.fontFamily
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: 15
                         color: Colors.primary
                     }
@@ -86,14 +89,14 @@ BarPopup {
                             width: parent.width
                             text: drive.modelData.name
                             elide: Text.ElideRight
-                            font.family: pop.fontFamily
-                            font.pixelSize: 12
+                            font.family: Style.textFont
+                            font.pixelSize: Style.footnote
                             font.weight: Font.Medium
                             color: Colors.onSurface
                         }
                         Text {
                             text: pop.human(drive.modelData.size) + (drive.modelData.bus ? " · " + drive.modelData.bus.toUpperCase() : "")
-                            font.family: pop.fontFamily
+                            font.family: Style.textFont
                             font.pixelSize: Style.caption
                             color: Colors.onSurfaceVariant
                         }
@@ -115,7 +118,7 @@ BarPopup {
                         width: drive.width
                         height: 30
                         radius: Style.radiusS
-                        color: partHover.hovered ? Qt.alpha(Colors.primary, 0.14) : "transparent"
+                        color: partHover.hovered ? Colors.surfaceContainerHighest : "transparent"
                         Behavior on color { ColorAnimation { duration: Style.fast } }
                         HoverHandler { id: partHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
@@ -128,7 +131,9 @@ BarPopup {
                             id: pDot
                             anchors { left: parent.left; leftMargin: 32; verticalCenter: parent.verticalCenter }
                             text: part.mounted ? "\u{f0770}" : "\u{f0256}"
-                            font.family: pop.fontFamily
+                            font.family: Style.iconFont
+                            width: Math.round(font.pixelSize * 1.3)
+                            horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: Style.body
                             color: part.mounted ? Colors.tertiary : Colors.onSurfaceVariant
                         }
@@ -138,7 +143,7 @@ BarPopup {
                                 + part.modelData.fs + " · " + pop.human(part.modelData.size) + "</font>"
                             textFormat: Text.StyledText
                             elide: Text.ElideRight
-                            font.family: pop.fontFamily
+                            font.family: Style.textFont
                             font.pixelSize: Style.caption
                             color: partHover.hovered ? Colors.primary : Colors.onSurface
                         }
@@ -159,7 +164,7 @@ BarPopup {
             leftPadding: 6
             wrapMode: Text.Wrap
             text: pop.devices.error
-            font.family: pop.fontFamily
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: Colors.errorColor
         }
@@ -170,7 +175,7 @@ BarPopup {
             width: parent.width
             height: 28
             radius: Style.radiusS
-            color: setHover.hovered ? Qt.alpha(Colors.primary, 0.14) : "transparent"
+            color: setHover.hovered ? Colors.surfaceContainerHighest : "transparent"
             HoverHandler { id: setHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 onTapped: {
@@ -181,7 +186,7 @@ BarPopup {
             Text {
                 anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 text: "\u{f0493}  Devices…"
-                font.family: pop.fontFamily
+                font.family: Style.textFont
                 font.pixelSize: Style.caption
                 color: setHover.hovered ? Colors.primary : Colors.onSurfaceVariant
             }

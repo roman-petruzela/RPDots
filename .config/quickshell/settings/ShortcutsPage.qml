@@ -145,7 +145,7 @@ Item {
                     required property var modelData
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData === "Mod" || modelData === "Super" ? "󰘳 Super" : modelData
-                    font.family: Style.font
+                    font.family: Style.textFont
                     font.pixelSize: Style.caption
                     font.weight: Font.Medium
                     color: kb.active ? Colors.primary : Colors.onSurface
@@ -196,7 +196,7 @@ Item {
             width: flick.width - 12
             spacing: 2
 
-            SHeading { text: "ADD A SHORTCUT" }
+            SHeading { text: "Add a shortcut" }
             Item {
                 width: parent.width
                 height: 50
@@ -248,7 +248,7 @@ Item {
                     required property var modelData
                     width: col.width
                     spacing: 0
-                    SHeading { text: grp.modelData.title.toUpperCase() + "  ·  " + grp.modelData.items.length }
+                    SHeading { text: grp.modelData.title + "  ·  " + grp.modelData.items.length }
                     Repeater {
                         model: grp.modelData.items
                         Rectangle {
@@ -272,7 +272,7 @@ Item {
                                 anchors { left: parent.left; leftMargin: 290; right: brRight.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                                 text: page.describe(br.modelData)
                                 elide: Text.ElideRight
-                                font.pixelSize: 12
+                                font.pixelSize: Style.footnote
                                 color: br.modelData.enabled ? Colors.onSurface : Colors.outline
                             }
                             Row {

@@ -103,6 +103,23 @@ Scope {
         }
     }
 
+    Process {
+        running: lockState.locked
+        command: ["niri", "msg", "--json", "event-stream"]
+        stdout: SplitParser {
+            onRead: line => {
+                let ev
+                try { ev = JSON.parse(line) } catch (e) { return }
+                if (ev.KeyboardLayoutsChanged) {
+                    const k = ev.KeyboardLayoutsChanged.keyboard_layouts
+                    root.layout = k.names[k.current_idx] ?? ""
+                } else if (ev.KeyboardLayoutSwitched) {
+                    root.refreshLayout()
+                }
+            }
+        }
+    }
+
     Timer {
         id: unlockTimer
         interval: 420

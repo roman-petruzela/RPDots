@@ -59,7 +59,7 @@ PanelWindow {
     function setBrightness(v) {
         if (blSet.running) { root.blPending = v; return }
         root.blPending = null
-        blSet.command = ["brightnessctl", "--class=backlight", "-q", "set", v + "%"]
+        blSet.command = [root.bin + "rp-brightness", "set", String(v)]
         blSet.running = true
     }
     property real slideX: 380
@@ -116,9 +116,7 @@ PanelWindow {
         width: 380
         height: parent.height
 
-        color: Qt.rgba(Qt.color(Colors.surfaceContainer).r,
-                       Qt.color(Colors.surfaceContainer).g,
-                       Qt.color(Colors.surfaceContainer).b, 0.90)
+        color: Style.glass(Colors.surfaceContainer, 0.90)
 
         Rectangle {
             x: 0; y: 0; width: 1; height: parent.height
@@ -152,16 +150,44 @@ PanelWindow {
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
+                FocusScroll { flick: scroll }
+
+                Timer { id: wheelLock; interval: 300 }
+                NumberAnimation {
+                    id: wheelAnim
+                    target: scroll; property: "contentY"
+                    duration: Style.fast; easing.type: Easing.OutCubic
+                }
+
                 Column {
                     id: col
                     width: parent.width
-                    spacing: 16
+                    spacing: 18
+
+                    WheelHandler {
+                        target: null
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: event => {
+                            const max = Math.max(0, scroll.contentHeight - scroll.height)
+                            const clamp = y => Math.max(0, Math.min(max, y))
+                            wheelLock.restart()
+                            // Wayland reports mice and touchpads alike; whole notches mean a mouse.
+                            if (event.pixelDelta.y === 0 || event.angleDelta.y % 120 === 0) {
+                                const from = wheelAnim.running ? wheelAnim.to : scroll.contentY
+                                wheelAnim.stop()
+                                wheelAnim.to = clamp(from - event.angleDelta.y)
+                                wheelAnim.start()
+                            } else {
+                                wheelAnim.stop()
+                                scroll.contentY = clamp(scroll.contentY - event.pixelDelta.y)
+                            }
+                        }
+                    }
 
                     DashToggles {
                         width: parent.width
                         caffeine: root.caffeine
                         polling: root.visible
-                        onRequestClose: root.hide()
                     }
 
                     Column {
@@ -172,6 +198,7 @@ PanelWindow {
                             width: parent.width
                             visible: !!root.barData
                             name: "Volume"
+                            scrolling: wheelLock.running
                             icon: !root.barData ? "" : root.barData.muted ? "\u{f075f}"
                                 : root.barData.volume < 34 ? "\u{f057f}" : root.barData.volume < 67 ? "\u{f0580}" : "\u{f057e}"
                             value: root.barData ? root.barData.volume : 0
@@ -184,6 +211,7 @@ PanelWindow {
                             width: parent.width
                             visible: !!root.barData && root.barData.hasBacklight
                             name: "Brightness"
+                            scrolling: wheelLock.running
                             icon: value < 34 ? "\u{f00de}" : value < 67 ? "\u{f00df}" : "\u{f00e0}"
                             value: root.barData ? root.barData.brightness : 0
                             onMoved: v => root.setBrightness(v)
@@ -201,6 +229,7 @@ PanelWindow {
 
             QuickActionsWidget {
                 id: quickActions
+                onOpened: root.hide()
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom
                           leftMargin: 20; rightMargin: 20; bottomMargin: 16 }
             }

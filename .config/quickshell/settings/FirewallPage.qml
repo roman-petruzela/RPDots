@@ -74,15 +74,17 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        font.family: Style.font
-                        font.pixelSize: 12
+                        font.family: Style.textFont
+                        font.pixelSize: Style.footnote
                         color: Colors.onSurface
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰅖"
-                        font.family: Style.font
-                        font.pixelSize: 12
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: Style.footnote
                         color: xHover.hovered ? Colors.errorColor : Colors.onSurfaceVariant
                         HoverHandler { id: xHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: tl.removed(modelData) }
@@ -123,7 +125,7 @@ Item {
                     width: 40
                     horizontalAlignment: Text.AlignHCenter
                     text: page.status === "ok" ? "󰒃" : page.status === "panic" ? "󰦞" : "󰒄"
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     font.pixelSize: 34
                     color: page.status === "ok" ? Colors.accent2
                         : page.status === "loading" ? Colors.onSurfaceVariant : Colors.errorColor
@@ -171,7 +173,7 @@ Item {
                         busy: page.host.job.running
                         onClicked: page.act("Stopping firewalld", ["stop"])
                     }
-                    SButton { icon: "󰑓"; text: ""; onClicked: page.reload() }
+                    SButton { icon: "󰑓"; text: ""; label: "Reload"; onClicked: page.reload() }
                 }
             }
 
@@ -188,7 +190,7 @@ Item {
                 visible: page.status === "ok" || page.status === "panic"
                 spacing: 2
 
-                SHeading { text: "PROTECTION" }
+                SHeading { text: "Protection" }
                 SRow {
                     label: "Panic mode"
                     hint: "Drop all incoming and outgoing traffic immediately."
@@ -198,7 +200,7 @@ Item {
                     }
                 }
 
-                SHeading { text: "ALLOWED SERVICES" }
+                SHeading { text: "Allowed services" }
                 Item {
                     width: parent.width
                     height: svcList.height + 16
@@ -229,7 +231,7 @@ Item {
                     }
                 }
 
-                SHeading { text: "OPEN PORTS" }
+                SHeading { text: "Open ports" }
                 Item {
                     width: parent.width
                     height: portList.height + 16

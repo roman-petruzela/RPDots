@@ -42,7 +42,9 @@ Item {
                     id: moon
                     anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
                     text: "󰖔"
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 30
                     color: Colors.tertiary
                 }
@@ -65,12 +67,12 @@ Item {
 
             Repeater {
                 model: [
-                    { title: "NIGHT LIGHT", rows: [
+                    { title: "Night light", rows: [
                         { key: "nightlight.enabled", label: "Night light", hint: "Shift colors to warm in the evening — easier on the eyes and on sleep." },
                         { key: "nightlight.temp", label: "Warmth at night", hint: "Lower is warmer. Daytime stays at 6500 K.", suffix: " K", step: 100 },
                         { key: "nightlight.mode", label: "When", labels: ["Schedule", "Sunset to sunrise", "Always"] },
                     ]},
-                    { title: page.mode === "sun" ? "LOCATION" : page.mode === "schedule" ? "SCHEDULE" : "", rows:
+                    { title: page.mode === "sun" ? "Location" : page.mode === "schedule" ? "Schedule" : "", rows:
                         page.mode === "sun" ? [
                             { key: "nightlight.lat", label: "Latitude", hint: "Sunset and sunrise are computed from this; no location service is used." },
                             { key: "nightlight.lon", label: "Longitude" },

@@ -73,7 +73,7 @@ Item {
             spacing: 2
             topPadding: 8
 
-            SHeading { text: "REMOVABLE DRIVES" }
+            SHeading { text: "Removable drives" }
             SHint {
                 visible: (page.dev?.drives.length ?? 0) === 0
                 leftPadding: 14; bottomPadding: 6
@@ -125,7 +125,7 @@ Item {
                 }
             }
 
-            SHeading { text: "USB DEVICES" }
+            SHeading { text: "USB devices" }
             Repeater {
                 model: page.dev?.usb ?? []
                 SRow {

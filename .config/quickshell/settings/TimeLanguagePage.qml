@@ -106,7 +106,7 @@ Item {
                 }
             }
 
-            SHeading { text: "DATE & TIME" }
+            SHeading { text: "Date & time" }
             SRow {
                 label: "Time zone"
                 hint: "Asks for your password."
@@ -136,7 +136,7 @@ Item {
                 }
             }
 
-            SHeading { text: "LANGUAGE & REGION" }
+            SHeading { text: "Language & region" }
             SRow {
                 label: "System language"
                 hint: "Language of menus and messages in apps that are translated."

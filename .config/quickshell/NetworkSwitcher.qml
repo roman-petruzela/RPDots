@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
@@ -29,7 +30,9 @@ Flyout {
                 try { root.data = JSON.parse(text) } catch (e) { /* rozbitý JSON */ }
             }
         }
-        function reload() { running = false; running = true }
+        property bool again: false
+        function reload() { if (running) again = true; else running = true }
+        onExited: if (again) { again = false; running = true }
     }
 
     Process {
@@ -53,6 +56,12 @@ Flyout {
             }
         }
         onExited: { root.busy = false; statusProc.reload() }
+    }
+
+    Process {
+        id: rescanProc
+        command: ["bash", "-c", "$HOME/.local/bin/rp-net rescan"]
+        onExited: statusProc.reload()
     }
 
     function run(args) {
@@ -96,7 +105,7 @@ Flyout {
         root.pendingSsid = ""
         root.message = ""
         statusProc.reload()
-        run("rescan")
+        rescanProc.running = true
     }
 
     Timer {
@@ -123,7 +132,9 @@ Flyout {
                 text: root.data.routeDevice === (root.wifi ? root.wifi.device : "")
                     ? "" : "󰌘"
                 font.pixelSize: 18
-                font.family: Style.font
+                font.family: Style.iconFont
+                width: Math.round(font.pixelSize * 1.3)
+                horizontalAlignment: Text.AlignHCenter
                 color: root.data.routeIp ? Colors.primary : Colors.outline
             }
 
@@ -144,9 +155,9 @@ Flyout {
                             return root.ethernet.connection || "Ethernet"
                         return dev
                     }
-                    font.pixelSize: 12
+                    font.pixelSize: Style.footnote
                     font.weight: Font.Medium
-                    font.family: Style.font
+                    font.family: Style.textFont
                     color: Colors.onSurface
                 }
                 Text {
@@ -156,7 +167,7 @@ Flyout {
                         ? root.data.routeDevice + " · " + root.data.routeIp
                         : "no default route"
                     font.pixelSize: Style.caption
-                    font.family: Style.font
+                    font.family: Style.textFont
                     color: Colors.outline
                 }
             }
@@ -171,20 +182,23 @@ Flyout {
         spacing: 8
 
         Text {
+            id: wifiLabel
             anchors.verticalCenter: parent.verticalCenter
             text: "Wi-Fi"
-            font.pixelSize: 12
-            font.family: Style.font
+            font.pixelSize: Style.footnote
+            font.family: Style.textFont
             color: Colors.onSurfaceVariant
         }
 
-        Item { width: parent.width - 150; height: 1 }
+        Item { width: parent.width - wifiLabel.width - 64 - 40 - 3 * parent.spacing; height: 1 }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            width: 64
+            horizontalAlignment: Text.AlignRight
             text: root.busy ? "working…" : (root.data.wifiEnabled ? "on" : "off")
             font.pixelSize: Style.caption
-            font.family: Style.font
+            font.family: Style.textFont
             color: Colors.outline
         }
 
@@ -206,6 +220,11 @@ Flyout {
                 Behavior on x { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
             }
 
+            KeyArea {
+                name: "Wi-Fi"
+                checked: root.data.wifiEnabled
+                onActivated: root.run(root.data.wifiEnabled ? "wifi off" : "wifi on")
+            }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -253,7 +272,9 @@ Flyout {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.signalIcon(modelData.signal)
                             font.pixelSize: 15
-                            font.family: Style.font
+                            font.family: Style.iconFont
+                            width: Math.round(font.pixelSize * 1.3)
+                            horizontalAlignment: Text.AlignHCenter
                             color: modelData.active ? Colors.primary : Colors.onSurfaceVariant
                         }
 
@@ -262,8 +283,8 @@ Flyout {
                             width: parent.width - 100
                             text: modelData.ssid
                             elide: Text.ElideRight
-                            font.pixelSize: 12
-                            font.family: Style.font
+                            font.pixelSize: Style.footnote
+                            font.family: Style.textFont
                             font.weight: modelData.active ? Font.Medium : Font.Normal
                             color: modelData.active ? Colors.onSurface : Colors.onSurfaceVariant
                         }
@@ -272,7 +293,9 @@ Flyout {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.secured ? "󰌾" : ""
                             font.pixelSize: Style.caption
-                            font.family: Style.font
+                            font.family: Style.iconFont
+                            width: Math.round(font.pixelSize * 1.3)
+                            horizontalAlignment: Text.AlignHCenter
                             color: Colors.outline
                         }
 
@@ -280,11 +303,18 @@ Flyout {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.active ? "󰄬" : (modelData.saved ? "󰆓" : "")
                             font.pixelSize: Style.body
-                            font.family: Style.font
+                            font.family: Style.iconFont
+                            width: Math.round(font.pixelSize * 1.3)
+                            horizontalAlignment: Text.AlignHCenter
                             color: modelData.active ? Colors.primary : Colors.outline
                         }
                     }
 
+                    KeyArea {
+                        name: modelData.ssid
+                        checked: modelData.active
+                        onActivated: root.activate(modelData)
+                    }
                     MouseArea {
                         id: netHover
                         anchors.fill: parent
@@ -316,8 +346,8 @@ Flyout {
                             anchors.rightMargin: 10
                             verticalAlignment: TextInput.AlignVCenter
                             echoMode: TextInput.Password
-                            font.pixelSize: 12
-                            font.family: Style.font
+                            font.pixelSize: Style.footnote
+                            font.family: Style.textFont
                             color: Colors.onSurface
                             selectionColor: Colors.primary
                             focus: root.pendingSsid === modelData.ssid
@@ -354,20 +384,25 @@ Flyout {
                             anchors.centerIn: parent
                             text: "Connect"
                             font.pixelSize: Style.caption
-                            font.family: Style.font
+                            font.family: Style.textFont
                             color: Colors.onSurfaceVariant
                         }
 
+                        KeyArea {
+                            id: joinHoverKey
+                            name: "Connect"
+                            onActivated: {
+                                root.connect(modelData.ssid, pwInput.text)
+                                pwInput.text = ""
+                                root.pendingSsid = ""
+                            }
+                        }
                         MouseArea {
                             id: joinHover
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.connect(modelData.ssid, pwInput.text)
-                                pwInput.text = ""
-                                root.pendingSsid = ""
-                            }
+                            onClicked: joinHoverKey.activated()
                         }
                     }
                 }
@@ -382,7 +417,7 @@ Flyout {
         wrapMode: Text.WordWrap
         topPadding: 6
         font.pixelSize: Style.caption
-        font.family: Style.font
+        font.family: Style.textFont
         color: Colors.errorColor
     }
 
@@ -426,25 +461,25 @@ Flyout {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.icon
-                        font.pixelSize: 12
-                        font.family: Style.font
+                        font.pixelSize: Style.footnote
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
                         color: Colors.primary
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
                         font.pixelSize: Style.caption
-                        font.family: Style.font
+                        font.family: Style.textFont
                         color: Colors.onSurfaceVariant
                     }
                 }
 
-                MouseArea {
-                    id: actHover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                KeyArea {
+                    id: actHoverKey
+                    name: modelData.label
+                    onActivated: {
                         if (modelData.action === "editor") {
                             Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/rp-shell", "settings", "network"])
                             root.hide()
@@ -452,6 +487,13 @@ Flyout {
                             root.run(modelData.action)
                         }
                     }
+                }
+                MouseArea {
+                    id: actHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: actHoverKey.activated()
                 }
             }
         }

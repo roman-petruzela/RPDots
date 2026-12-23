@@ -22,7 +22,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 24 + (lifetime > 0 ? 4 : 0)
     radius: Style.radiusL
-    color: popup ? Qt.alpha(Colors.surfaceContainer, 0.94)
+    color: popup ? Style.glass(Colors.surfaceContainer, 0.94)
          : hover.hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
     border.width: popup || critical ? 1 : 0
     border.color: critical ? Colors.errorColor : Colors.outlineVariant
@@ -56,6 +56,11 @@ Rectangle {
     onLifetimeChanged: if (lifetime > 0) { progress = 1; bar.restart() }
 
     HoverHandler { id: hover }
+    KeyArea {
+        name: card.notif ? card.notif.appName + ": " + card.notif.summary : ""
+        onActivated: card.service.activate(card.notif)
+        Keys.onDeletePressed: card.notif.dismiss()
+    }
     TapHandler {
         acceptedButtons: Qt.LeftButton
         onTapped: card.service.activate(card.notif)
@@ -105,7 +110,9 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: "\u{f009a}"
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 18
                     color: Colors.primary
                 }
@@ -124,7 +131,7 @@ Rectangle {
                     anchors { left: parent.left; right: closeBtn.left; rightMargin: 8 }
                     text: (card.notif ? card.notif.appName : "") || "Notification"
                     elide: Text.ElideRight
-                    font.family: Style.font
+                    font.family: Style.textFont
                     font.pixelSize: Style.caption
                     color: card.critical ? Colors.errorColor : Colors.onSurfaceVariant
                 }
@@ -132,11 +139,18 @@ Rectangle {
                     id: closeBtn
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     text: "\u{f0156}"
-                    opacity: hover.hovered ? 1 : 0
+                    opacity: hover.hovered || closeKey.activeFocus ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Style.fast } }
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: Style.body
                     color: closeArea.containsMouse ? Colors.primary : Colors.onSurfaceVariant
+                    KeyArea {
+                        id: closeKey
+                        name: "Dismiss"
+                        onActivated: card.notif.dismiss()
+                    }
                     MouseArea {
                         id: closeArea
                         anchors.fill: parent
@@ -155,7 +169,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: Style.body
                 font.weight: Font.DemiBold
                 color: Colors.onSurface
@@ -169,8 +183,8 @@ Rectangle {
                 wrapMode: Text.Wrap
                 maximumLineCount: card.popup ? 4 : 3
                 elide: Text.ElideRight
-                font.family: Style.font
-                font.pixelSize: 12
+                font.family: Style.textFont
+                font.pixelSize: Style.footnote
                 color: Colors.onSurfaceVariant
                 linkColor: Colors.primary
                 onLinkActivated: link => Qt.openUrlExternally(link)
@@ -194,19 +208,24 @@ Rectangle {
                             id: actionText
                             anchors.centerIn: parent
                             text: parent.modelData.text
-                            font.family: Style.font
+                            font.family: Style.textFont
                             font.pixelSize: Style.caption
                             color: actArea.containsMouse ? Colors.onPrimaryContainer : Colors.onSurface
+                        }
+                        KeyArea {
+                            id: actKey
+                            name: actionText.text
+                            onActivated: {
+                                actKey.parent.modelData.invoke()
+                                if (!card.notif.resident) card.notif.dismiss()
+                            }
                         }
                         MouseArea {
                             id: actArea
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                parent.modelData.invoke()
-                                if (!card.notif.resident) card.notif.dismiss()
-                            }
+                            onClicked: actKey.activated()
                         }
                     }
                 }

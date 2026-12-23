@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -43,7 +44,7 @@ Item {
         SLabel {
             text: ur.users.length ? ur.users.join(", ") : "Not in use"
             color: ur.users.length ? Colors.tertiary : Colors.outline
-            font.pixelSize: 12
+            font.pixelSize: Style.footnote
         }
     }
 
@@ -62,7 +63,7 @@ Item {
             spacing: 2
             topPadding: 8
 
-            SHeading { text: "IN USE RIGHT NOW" }
+            SHeading { text: "In use right now" }
             UseRow { icon: "󰍬"; label: "Microphone"; hint: "Apps recording from an input."; users: page.pv?.microphone ?? [] }
             UseRow { icon: "󰄀"; label: "Camera"; hint: "Processes holding a /dev/video device."; users: page.pv?.camera ?? [] }
             UseRow { icon: "󰍹"; label: "Screen sharing"; hint: "Screen or window captures through the portal."; users: page.pv?.screen ?? [] }
@@ -72,7 +73,7 @@ Item {
                 SButton { icon: "󰁔"; text: "Sound"; onClicked: page.host.goTo("sound") }
             }
 
-            SHeading { text: "TRACES" }
+            SHeading { text: "Traces" }
             SRow {
                 label: "Recently used files"
                 hint: (page.pv?.recentFiles ?? 0) + " entries that GTK apps show under Recent."

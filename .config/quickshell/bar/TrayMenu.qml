@@ -95,7 +95,7 @@ PopupWindow {
     implicitHeight: col.implicitHeight + 16
     function clean(t) { return (t || "").replace(/_(?=[^_])/g, "") }
 
-    FontMetrics { id: fm; font.family: Style.font; font.pixelSize: menu.fontSize }
+    FontMetrics { id: fm; font.family: Style.textFont; font.pixelSize: menu.fontSize }
 
     QsMenuOpener { id: opener; menu: menu.menuHandle }
 
@@ -139,7 +139,7 @@ PopupWindow {
                 elide: Text.ElideRight
                 font.pixelSize: Style.caption
                 font.weight: Font.Medium
-                font.family: Style.font
+                font.family: Style.textFont
                 color: Colors.primary
                 leftPadding: 10
                 topPadding: 2
@@ -175,8 +175,7 @@ PopupWindow {
                         visible: !row.e.isSeparator
                         anchors.fill: parent
                         radius: Style.radiusS
-                        color: (rowHover.hovered || row.subOpen) && row.e.enabled ? Qt.alpha(Colors.primary, 0.16)
-                            : "transparent"
+                        color: (rowHover.hovered || row.subOpen) && row.e.enabled ? Colors.surfaceContainerHighest : "transparent"
                         Behavior on color { ColorAnimation { duration: Style.fast } }
 
                         Item {
@@ -194,7 +193,7 @@ PopupWindow {
                             anchors { left: lead.right; leftMargin: menu.hasLead ? 8 : 10; right: arrow.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                             text: menu.clean(row.e.text)
                             elide: Text.ElideRight
-                            font.family: Style.font
+                            font.family: Style.textFont
                             font.pixelSize: row.e.enabled ? menu.fontSize : 11
                             font.weight: row.checked ? Font.DemiBold : Font.Normal
                             color: !row.e.enabled ? Qt.alpha(Colors.onSurfaceVariant, 0.6)
@@ -205,7 +204,7 @@ PopupWindow {
                             visible: menu.isSub(row.e) || row.checked
                             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: String.fromCodePoint(menu.isSub(row.e) ? 0xf0141 : 0xf012c)
-                            font.family: Style.font
+                            font.family: Style.textFont
                             font.pixelSize: Style.body
                             color: row.subOpen || row.checked ? Colors.primary : Colors.onSurfaceVariant
                         }

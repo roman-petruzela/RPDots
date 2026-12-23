@@ -99,8 +99,10 @@ Flyout {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.iconFor(modelData)
+                    width: 22
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 18
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     color: isActive ? Colors.primary : Colors.onSurfaceVariant
                 }
 
@@ -113,8 +115,8 @@ Flyout {
                         width: parent.width
                         text: modelData.nickname || modelData.description || modelData.name
                         elide: Text.ElideRight
-                        font.pixelSize: 12
-                        font.family: Style.font
+                        font.pixelSize: Style.footnote
+                        font.family: Style.textFont
                         font.weight: isActive ? Font.Medium : Font.Normal
                         color: isActive ? Colors.onSurface : Colors.onSurfaceVariant
                     }
@@ -124,7 +126,7 @@ Flyout {
                         visible: text !== "" && text !== (modelData.nickname || "")
                         elide: Text.ElideRight
                         font.pixelSize: Style.caption
-                        font.family: Style.font
+                        font.family: Style.textFont
                         color: Colors.outline
                     }
                 }
@@ -132,14 +134,21 @@ Flyout {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰄬"
-                    font.pixelSize: 14
-                    font.family: Style.font
+                    font.pixelSize: Style.callout
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     color: Colors.primary
                     opacity: isActive ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Style.fast } }
                 }
             }
 
+            KeyArea {
+                name: modelData.nickname || modelData.description || modelData.name
+                checked: isActive
+                onActivated: root.selectSink(modelData)
+            }
             MouseArea {
                 id: rowHover
                 anchors.fill: parent
@@ -160,12 +169,19 @@ Flyout {
         spacing: 12
 
         Text {
+            id: volIcon
             anchors.verticalCenter: parent.verticalCenter
             text: root.volumeIcon()
             font.pixelSize: 18
-            font.family: Style.font
+            font.family: Style.iconFont
+            width: Math.round(font.pixelSize * 1.3)
+            horizontalAlignment: Text.AlignHCenter
             color: root.muted ? Colors.outline : Colors.primary
 
+            KeyArea {
+                name: root.muted ? "Unmute" : "Mute"
+                onActivated: root.setMutedAll(!root.muted)
+            }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
@@ -175,8 +191,21 @@ Flyout {
 
         Item {
             id: slider
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Volume " + Math.round(root.volume * 100) + " %"
+            Keys.onLeftPressed: { root.setVolumeAll(root.volume - 0.05); volumeBeep.restart() }
+            Keys.onRightPressed: { root.setVolumeAll(root.volume + 0.05); volumeBeep.restart() }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -4
+                radius: 6
+                color: "transparent"
+                border.width: slider.activeFocus ? 2 : 0
+                border.color: Colors.onSurface
+            }
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 30 - 46
+            width: parent.width - volIcon.width - volPct.width - 2 * parent.spacing
             height: 24
 
             Rectangle {
@@ -220,12 +249,13 @@ Flyout {
         }
 
         Text {
+            id: volPct
             anchors.verticalCenter: parent.verticalCenter
-            width: 40
+            width: 44
             horizontalAlignment: Text.AlignRight
             text: Math.round(root.volume * 100) + " %"
-            font.pixelSize: 12
-            font.family: Style.font
+            font.pixelSize: Style.footnote
+            font.family: Style.textFont
             color: Colors.onSurfaceVariant
         }
     }
@@ -268,24 +298,24 @@ Flyout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.icon
                         font.pixelSize: Style.body
-                        font.family: Style.font
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
                         color: Colors.primary
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
                         font.pixelSize: Style.caption
-                        font.family: Style.font
+                        font.family: Style.textFont
                         color: Colors.onSurfaceVariant
                     }
                 }
 
-                MouseArea {
-                    id: btnHover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                KeyArea {
+                    id: btnHoverKey
+                    name: modelData.label
+                    onActivated: {
                         if (modelData.action === "mixer") {
                             mixerProc.running = true
                             root.hide()
@@ -294,6 +324,13 @@ Flyout {
                             unpinProc.running = true
                         }
                     }
+                }
+                MouseArea {
+                    id: btnHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: btnHoverKey.activated()
                 }
             }
         }

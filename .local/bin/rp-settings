@@ -32,6 +32,7 @@ niri.shadow_softness|int|30|0|100
 niri.shadow_spread|int|5|0|50
 niri.inactive_opacity|float|1.00|0.30|1
 niri.animations|bool|true
+ui.reduce_transparency|bool|false
 niri.anim_slowdown|float|1.50|0.25|4
 niri.blur_passes|int|2|1|6
 niri.blur_offset|float|3.00|0|10
@@ -76,7 +77,7 @@ cursor.size|int|24|16|64
 cursor.hide_typing|bool|false
 cursor.hide_after|int|0|0|60
 look.icons|enum|Papirus-Dark|@icons
-look.font|enum|Adwaita Sans|@fonts
+look.font|enum|Nunito|@fonts
 look.font_size|int|11|8|18
 bar.claude|bool|true
 bar.cava|int|12|0|40

@@ -4,6 +4,7 @@ import qs
 
 Item {
     id: sl
+    property string name: parent?.parent?.label ?? ""
     property real from: 0
     property real to: 1
     property real value: 0
@@ -19,7 +20,7 @@ Item {
     width: 280; height: 26
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
-    Accessible.name: label(live)
+    Accessible.name: (name + " " + label(live)).trim()
     function nudge(d) { moved(Number(Math.max(from, Math.min(to, value + d * step)).toFixed(Math.max(decimals, 2)))) }
     Keys.onLeftPressed: nudge(-1)
     Keys.onRightPressed: nudge(1)
@@ -90,8 +91,8 @@ Item {
         width: 62
         horizontalAlignment: Text.AlignRight
         text: sl.label(sl.live)
-        font.family: Style.font
-        font.pixelSize: 12
+        font.family: Style.textFont
+        font.pixelSize: Style.footnote
         color: Colors.onSurfaceVariant
     }
 }

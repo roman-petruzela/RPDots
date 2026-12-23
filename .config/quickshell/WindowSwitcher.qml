@@ -11,7 +11,6 @@ PanelWindow {
 
     required property var niri
 
-    readonly property string fontFamily: Style.font
     readonly property int cardW: 212
     readonly property int cardH: 162
     readonly property int gap: 12
@@ -49,7 +48,8 @@ PanelWindow {
             build(sameApp)
             if (items.length === 0) return
             const n = items.length
-            selected = n > 1 ? (delta > 0 ? 1 : n - 1) : 0
+            const at = items.findIndex(i => i.win.is_focused)
+            selected = at < 0 ? (delta > 0 ? 0 : n - 1) : (at + delta + n) % n
             const fw = niri.focusedWorkspace()
             const scr = fw ? Quickshell.screens.find(s => s.name === fw.output) : null
             winAtOpen = focusedWin()?.id ?? null
@@ -99,6 +99,13 @@ PanelWindow {
         Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(it.win.id)])
     }
 
+    // Left to right: monitor, workspace, column, row; floating windows after tiled ones.
+    function order(w, ws) {
+        const scr = Quickshell.screens.find(s => s.name === ws?.output)
+        const pos = w.layout?.pos_in_scrolling_layout
+        return [scr?.x ?? 0, scr?.y ?? 0, ws?.idx ?? 0, pos ? pos[0] : Infinity, pos ? pos[1] : 0, w.id]
+    }
+
     function build(sameApp) {
         let wins = Object.values(niri.windows)
         const focused = wins.find(w => w.is_focused)
@@ -113,7 +120,7 @@ PanelWindow {
             const ws = niri.workspaces[w.workspace_id]
             return {
                 win: w,
-                recent: w.is_focused ? Infinity : niri.stamp(w),
+                order: root.order(w, ws),
                 app: niri.appName(w.app_id ?? ""),
                 icon: niri.appIcon(w.app_id ?? ""),
                 title: w.title || "",
@@ -122,7 +129,10 @@ PanelWindow {
                 tiles: ws ? niri.minimap(byWs[ws.id] || [], w.id, ws.output, root.cardW - 2 * root.pad, root.mapH) : []
             }
         })
-        out.sort((a, b) => b.recent - a.recent)
+        out.sort((a, b) => {
+            const i = a.order.findIndex((v, k) => v !== b.order[k])
+            return i < 0 ? 0 : a.order[i] - b.order[i]
+        })
         items = out
     }
 
@@ -131,7 +141,7 @@ PanelWindow {
         width: grid.width - root.gap + 36 + (root.overflow ? 12 : 0)
         height: grid.height - root.gap + 36 + (root.overflow ? 16 : 0)
         radius: Style.radiusXL
-        color: Qt.alpha(Colors.surfaceContainer, 0.78)
+        color: Style.glass(Colors.surfaceContainer, 0.78)
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
         border.width: 1
         anchors.centerIn: parent
@@ -217,8 +227,8 @@ PanelWindow {
                             width: parent.width
                             text: card.modelData.app
                             elide: Text.ElideRight
-                            font.family: root.fontFamily
-                            font.pixelSize: 14
+                            font.family: Style.textFont
+                            font.pixelSize: Style.callout
                             font.weight: Font.DemiBold
                             color: card.sel ? Colors.primary : Colors.onSurface
                         }
@@ -226,14 +236,14 @@ PanelWindow {
                             spacing: 8
                             Text {
                                 text: card.modelData.where
-                                font.family: root.fontFamily
+                                font.family: Style.textFont
                                 font.pixelSize: Style.caption
                                 color: Colors.onSurfaceVariant
                             }
                             Text {
                                 visible: text !== ""
                                 text: card.modelData.output
-                                font.family: root.fontFamily
+                                font.family: Style.textFont
                                 font.pixelSize: Style.caption
                                 color: Qt.alpha(Colors.onSurfaceVariant, 0.7)
                             }
@@ -248,8 +258,8 @@ PanelWindow {
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    font.family: root.fontFamily
-                    font.pixelSize: 12
+                    font.family: Style.textFont
+                    font.pixelSize: Style.footnote
                     lineHeight: 1.15
                     color: Qt.alpha(Colors.onSurface, 0.82)
                 }
@@ -298,7 +308,7 @@ PanelWindow {
             visible: root.overflow
             anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 10 }
             text: (root.selected + 1) + " / " + root.items.length
-            font.family: root.fontFamily
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }

@@ -68,10 +68,10 @@ Item {
 
     Process {
         id: brightnessProc
-        command: ["brightnessctl", "--class=backlight", "-m"]
+        command: [Quickshell.env("HOME") + "/.local/bin/rp-brightness", "status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const pct = parseFloat((text.split(",")[3] || "").replace("%", ""))
+                const pct = parseInt(text)
                 if (!isNaN(pct)) root.present("brightness", pct, false)
             }
         }
@@ -125,7 +125,7 @@ Item {
             height: 48
             width: root.showing ? full : height
             radius: height / 2
-            color: Qt.alpha(Colors.surfaceContainer, 0.94)
+            color: Style.glass(Colors.surfaceContainer, 0.94)
             border.width: 1
             border.color: Qt.alpha(Colors.outlineVariant, 0.8)
             clip: true
@@ -191,8 +191,8 @@ Item {
                 visible: root.labelled
                 anchors { left: parent.left; leftMargin: pill.height + 12; verticalCenter: parent.verticalCenter }
                 text: root.osdLabel
-                font.family: Style.font
-                font.pixelSize: 14
+                font.family: Style.textFont
+                font.pixelSize: Style.callout
                 font.weight: Font.Medium
                 color: Colors.onSurface
             }
@@ -203,8 +203,8 @@ Item {
                 opacity: pill.width > pill.full * 0.6 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Style.fast } }
                 text: root.osdMuted ? "Muted" : Math.round(root.osdValue)
-                font.family: Style.font
-                font.pixelSize: 14
+                font.family: Style.textFont
+                font.pixelSize: Style.callout
                 font.weight: Font.Medium
                 color: fill.width > pill.width - 44 ? Colors.onPrimary : Colors.onSurface
             }

@@ -66,7 +66,7 @@ Item {
             width: 20
             horizontalAlignment: Text.AlignHCenter
             text: page.deviceIcon(dr.dev)
-            font.family: Style.font
+            font.family: Style.iconFont
             font.pixelSize: 18
             color: dr.dev.connected ? Colors.accent2 : Colors.onSurfaceVariant
         }
@@ -154,7 +154,7 @@ Item {
                     width: 40
                     horizontalAlignment: Text.AlignHCenter
                     text: page.adapter?.enabled ? "󰂯" : "󰂲"
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     font.pixelSize: 32
                     color: page.adapter?.enabled ? Colors.accent2 : Colors.onSurfaceVariant
                 }
@@ -189,7 +189,7 @@ Item {
                 visible: page.adapter?.enabled ?? false
                 spacing: 2
 
-                SHeading { text: "MY DEVICES" }
+                SHeading { text: "My devices" }
                 SHint {
                     visible: page.paired.length === 0
                     leftPadding: 14; bottomPadding: 6
@@ -203,7 +203,7 @@ Item {
                 Item {
                     width: parent.width
                     height: 50
-                    SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "ADD A DEVICE" }
+                    SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "Add a device" }
                     Row {
                         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         spacing: 8
@@ -226,7 +226,7 @@ Item {
                     DeviceRow { required property var modelData; dev: modelData; isPaired: false }
                 }
 
-                SHeading { text: "OPTIONS" }
+                SHeading { text: "Options" }
                 SRow {
                     label: "Discoverable"
                     hint: "Let other devices find this computer (turns itself off after "

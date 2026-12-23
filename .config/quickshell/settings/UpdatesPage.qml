@@ -91,7 +91,7 @@ Item {
                     anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                     width: parent.width * 0.45
                     text: modelData.name
-                    font.pixelSize: 12
+                    font.pixelSize: Style.footnote
                     elide: Text.ElideRight
                 }
                 SMono {
@@ -130,7 +130,7 @@ Item {
                     width: 40
                     horizontalAlignment: Text.AlignHCenter
                     text: page.checking ? "󰔟" : page.total > 0 ? "󰚰" : "󰄬"
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     font.pixelSize: 34
                     color: page.total > 0 ? Colors.tertiary : Colors.accent2
                 }
@@ -186,7 +186,7 @@ Item {
             }
 
             Group {
-                title: "RPDOTS"
+                title: "rpdots"
                 icon: "󰊢"
                 items: (page.dots?.commits ?? []).map(c => ({ name: c.subject, old: "", new: c.hash + "  ·  " + c.when }))
                 actionText: "Update RPDots"
@@ -208,7 +208,7 @@ Item {
             }
 
             Group {
-                title: "REPOSITORIES"
+                title: "Repositories"
                 items: page.result?.repo ?? []
             }
             Group {
@@ -220,7 +220,7 @@ Item {
                                    ["kitty", "--hold", "-e", "paru", "-Sua"])
             }
             Group {
-                title: "FLATPAK"
+                title: "Flatpak"
                 icon: "󰏖"
                 items: page.result?.flatpak ?? []
                 actionText: "Update Flatpak"

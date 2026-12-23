@@ -8,11 +8,13 @@ Rectangle {
     property string label: ""
     property bool active: false
     property bool busy: false
+    property bool wide: false
+    property string detail: ""
     signal clicked()
     signal rightClicked()
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: label
+    Accessible.name: detail !== "" ? label + ", " + detail : label
     Accessible.onPressAction: if (!busy) clicked()
     Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { if (!busy) clicked() } }
     Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { if (!busy) clicked() } }
@@ -27,8 +29,8 @@ Rectangle {
         border.color: Colors.onSurface
     }
 
-    implicitHeight: 64
-    radius: Style.radiusM
+    implicitHeight: wide ? 56 : 58
+    radius: wide ? Style.radiusL : Style.radiusM
     color: active ? Colors.primaryContainer
          : hover.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
     Behavior on color { ColorAnimation { duration: Style.fast } }
@@ -36,6 +38,7 @@ Rectangle {
     readonly property color fg: active ? Colors.onPrimaryContainer : Colors.onSurfaceVariant
 
     Column {
+        visible: !tile.wide
         anchors.centerIn: parent
         spacing: 4
         opacity: tile.busy ? 0.5 : 1
@@ -44,18 +47,57 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: tile.icon
             font.family: Style.iconFont
-            font.pixelSize: 20
+            width: Math.round(font.pixelSize * 1.3)
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 18
             color: tile.active ? Colors.onPrimaryContainer : Colors.onSurface
         }
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             width: tile.width - 4
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: tile.label
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: tile.fg
+        }
+    }
+
+    Row {
+        visible: tile.wide
+        anchors { fill: parent; leftMargin: 14; rightMargin: 10 }
+        spacing: 12
+        opacity: tile.busy ? 0.5 : 1
+        Behavior on opacity { NumberAnimation { duration: Style.fast } }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            text: tile.icon
+            font.family: Style.iconFont
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 20
+            color: tile.active ? Colors.onPrimaryContainer : Colors.onSurface
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 34
+            Text {
+                width: parent.width
+                elide: Text.ElideRight
+                text: tile.label
+                font.family: Style.textFont
+                font.pixelSize: Style.body
+                font.weight: Font.DemiBold
+                color: tile.active ? Colors.onPrimaryContainer : Colors.onSurface
+            }
+            Text {
+                width: parent.width
+                elide: Text.ElideRight
+                text: tile.detail
+                font.family: Style.textFont
+                font.pixelSize: Style.caption
+                color: tile.fg
+            }
         }
     }
 

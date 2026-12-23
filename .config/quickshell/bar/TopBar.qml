@@ -25,8 +25,6 @@ PanelWindow {
     readonly property int gap: 6
     readonly property int animFast: Style.fast
     readonly property int animMove: Style.normal
-    readonly property string fontFamily: Style.font
-
     color: "transparent"
     anchors { left: true; right: true; top: true }
     implicitHeight: barHeight
@@ -38,7 +36,7 @@ PanelWindow {
     Rectangle {
         id: barBg
         anchors.fill: parent
-        color: Qt.alpha(Colors.surface, 0.72)
+        color: Style.glass(Colors.surface, 0.84)
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 1
@@ -77,10 +75,7 @@ PanelWindow {
     component Pill: Rectangle {
         id: pill
         default property alias content: row.data
-        property color tint: Colors.surfaceContainerHigh
-        property real tintAlpha: 0.9
-        property int pad: 10
-        property bool bare: false
+        property int pad: 8
         property bool clickable: false
         property int buttons: Qt.LeftButton
         readonly property bool hovered: pillArea.containsMouse
@@ -90,10 +85,9 @@ PanelWindow {
         width: implicitWidth
         height: bar.pillHeight
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        radius: height / 2
-        color: bare ? "transparent" : Qt.alpha(tint, tintAlpha)
-        border.width: bare ? 0 : 1
-        border.color: Qt.alpha(Colors.outlineVariant, 0.7)
+        radius: Style.radiusS
+        color: clickable && hovered ? Qt.alpha(Colors.onSurface, 0.1) : "transparent"
+        Behavior on color { ColorAnimation { duration: bar.animFast } }
         MouseArea {
             id: pillArea
             anchors.fill: parent
@@ -107,29 +101,52 @@ PanelWindow {
             id: row
             anchors.centerIn: parent
             height: parent.height
-            spacing: 10
+            spacing: 12
         }
     }
 
-    component Item_: Text {
+    component Item_: Item {
         id: it
         property string tip: ""
         property string icon: ""
         property string value: ""
-        property color iconColor: Colors.primary
+        property color iconColor: Colors.onSurfaceVariant
         property color baseColor: Colors.onSurface
-        textFormat: icon !== "" ? Text.StyledText : Text.PlainText
-        text: icon !== "" ? "<font color=\"" + iconColor + "\">" + icon + "</font>&nbsp;" + value : value
+        property alias font: valueText.font
+        readonly property color fg: area.containsMouse && clickable ? Colors.primary : baseColor
+        implicitWidth: row.implicitWidth
+        implicitHeight: row.implicitHeight
         property bool clickable: false
         signal leftClicked()
         signal rightClicked()
         signal middleClicked()
         signal wheel(int dir)
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        font.family: bar.fontFamily
-        font.pixelSize: Style.body
-        color: area.containsMouse && clickable ? Colors.primary : baseColor
-        Behavior on color { ColorAnimation { duration: bar.animFast } }
+        Row {
+            id: row
+            spacing: 5
+            Text {
+                visible: it.icon !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16
+                horizontalAlignment: Text.AlignHCenter
+                text: it.icon
+                font.family: Style.iconFont
+                font.pixelSize: 14
+                color: it.iconColor
+            }
+            Text {
+                id: valueText
+                visible: text !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
+                text: it.value
+                font.family: Style.iconFont
+                font.pixelSize: Style.body
+                color: it.fg
+                Behavior on color { ColorAnimation { duration: bar.animFast } }
+            }
+        }
         MouseArea {
             id: area
             anchors.fill: parent
@@ -159,62 +176,19 @@ PanelWindow {
         width: Math.min(implicitWidth, center.x - bar.gap - bar.edge)
         clip: true
 
-        Pill {
-            id: wsPill
-            pad: 3
-            readonly property int cell: 22
-            readonly property int activeIndex: bar.workspaces.findIndex(w => w.is_active)
-
-            Item {
-                anchors.verticalCenter: parent.verticalCenter
-                width: wsRow.width
-                height: wsPill.cell
-
-                Rectangle {
-                    visible: wsPill.activeIndex >= 0
-                    width: wsPill.cell; height: wsPill.cell
-                    radius: wsPill.cell / 2
-                    color: Qt.alpha(Colors.primary, 0.22)
-                    x: Math.max(0, wsPill.activeIndex) * (wsPill.cell + wsRow.spacing)
-                    Behavior on x { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
-                }
-
-                Row {
-                    id: wsRow
-                    spacing: 2
-                    Repeater {
-                        model: bar.workspaces
-                        Item {
-                            required property var modelData
-                            readonly property bool active: modelData.is_active
-                            width: wsPill.cell; height: wsPill.cell
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: width / 2
-                                color: wsHover.containsMouse && !parent.active ? Qt.alpha(Colors.primary, 0.14) : "transparent"
-                                Behavior on color { ColorAnimation { duration: bar.animFast } }
-                            }
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: parent.active ? 8 : 6
-                                height: width
-                                radius: width / 2
-                                color: parent.active ? Colors.primary
-                                    : wsHover.containsMouse ? Colors.primary : Qt.alpha(Colors.onSurfaceVariant, 0.5)
-                                Behavior on width { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutBack } }
-                                Behavior on color { ColorAnimation { duration: bar.animFast } }
-                            }
-                            MouseArea {
-                                id: wsHover
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: bar.sh("niri msg action focus-monitor " + bar.output
-                                                  + " && niri msg action focus-workspace " + modelData.idx)
-                            }
-                        }
-                    }
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Repeater {
+                model: ScriptModel { values: bar.workspaces.map(w => w.id) }
+                ColumnStrip {
+                    required property var modelData
+                    niri: bar.niri
+                    workspaceId: modelData
+                    screenWidth: bar.modelData.width
+                    height: bar.pillHeight
+                    onClicked: bar.sh("niri msg action focus-monitor " + bar.output
+                                      + " && niri msg action focus-workspace " + workspace.idx)
                 }
             }
         }
@@ -227,7 +201,7 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.windowTitle
-                font.family: bar.fontFamily
+                font.family: Style.textFont
                 font.pixelSize: Style.body
                 color: Colors.onSurface
             }
@@ -238,8 +212,8 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: 2
             text: bar.barData.cava
-            font.family: bar.fontFamily
-            font.pixelSize: 12
+            font.family: Style.monoFont
+            font.pixelSize: Style.footnote
             color: Colors.primary
             layer.enabled: true
             layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#000000"; shadowOpacity: 0.85; shadowBlur: 0.5; shadowVerticalOffset: 1 }
@@ -267,7 +241,9 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.barData.playing ? "\u{f03e4}" : "\u{f040a}"
-                font.family: bar.fontFamily
+                font.family: Style.iconFont
+                width: Math.round(font.pixelSize * 1.3)
+                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Style.body
                 color: Colors.primary
             }
@@ -276,7 +252,7 @@ PanelWindow {
                 width: Math.min(implicitWidth, 280)
                 elide: Text.ElideRight
                 text: mediaPill.track
-                font.family: bar.fontFamily
+                font.family: Style.textFont
                 font.pixelSize: Style.body
                 color: Colors.onSurface
             }
@@ -308,10 +284,10 @@ PanelWindow {
         onClicked: clockPopup.toggle()
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.StyledText
-            text: "<font color=\"" + Colors.primary + "\">\uf017</font>&nbsp;" + Qt.formatDateTime(bar.now, bar.clockFormat)
-            font.family: bar.fontFamily
-            font.pixelSize: Style.body
+            text: Qt.formatDateTime(bar.now, bar.clockFormat)
+            font.family: Style.textFont
+            font.features: ({ "tnum": 1 })
+            font.pixelSize: Style.callout
             font.weight: Font.DemiBold
             color: Colors.onSurface
         }
@@ -326,14 +302,12 @@ PanelWindow {
         clip: true
 
         Pill {
-            bare: true
-            pad: 4
             Item_ {
                 id: netItem
                 value: bar.barData.network.text ?? ""
                 tip: bar.barData.network.tooltip ?? ""
                 baseColor: Colors.tertiary
-                font.pixelSize: 12
+                font.pixelSize: Style.footnote
                 clickable: true
                 onLeftClicked: bar.sh(bar.bin + "rp-shell network toggle")
             }
@@ -342,7 +316,7 @@ PanelWindow {
                 value: bar.barData.vpn.text ?? ""
                 tip: bar.barData.vpn.tooltip ?? ""
                 baseColor: (bar.barData.vpn.class ?? []).includes("active") ? Colors.tertiary : Qt.alpha(Colors.tertiary, 0.4)
-                font.pixelSize: 12
+                font.pixelSize: Style.footnote
                 clickable: true
                 onLeftClicked: bar.sh("command -v protonvpn-app >/dev/null && exec protonvpn-app || exec " + bar.bin + "rp-shell network toggle")
             }
@@ -442,9 +416,11 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: "\u{f129e}"
-                    font.family: bar.fontFamily
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 16
-                    color: drivesArea.containsMouse ? Colors.primary : drivesItem.mounted ? Colors.tertiary : Colors.onSurface
+                    color: drivesArea.containsMouse ? Colors.primary : drivesItem.mounted ? Colors.onSurface : Colors.onSurfaceVariant
                     Behavior on color { ColorAnimation { duration: bar.animFast } }
                 }
                 MouseArea {
@@ -473,8 +449,10 @@ PanelWindow {
                 Text {
                     id: chevron
                     text: "\uf078"
-                    font.family: bar.fontFamily
-                    font.pixelSize: 12
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: Style.footnote
                     rotation: trayPopup.open ? 180 : 0
                     Behavior on rotation { NumberAnimation { duration: bar.animMove; easing.type: Easing.OutCubic } }
                     color: trayArea.containsMouse || trayPopup.open ? Colors.primary : Colors.onSurface
@@ -493,20 +471,17 @@ PanelWindow {
         }
 
         Pill {
-            tint: hovered ? Colors.errorColor : Colors.surfaceContainerHigh
-            tintAlpha: hovered ? 0.3 : 0.9
             pad: 9
-            border.color: hovered ? Qt.alpha(Colors.errorColor, 0.7) : Qt.alpha(Colors.outlineVariant, 0.7)
-            Behavior on color { ColorAnimation { duration: bar.animFast } }
-            Behavior on border.color { ColorAnimation { duration: bar.animFast } }
             clickable: true
             onClicked: bar.sh(bar.bin + "rp-shell dashboard toggle")
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "\uf011"
-                font.family: bar.fontFamily
-                font.pixelSize: 15
-                color: Colors.errorColor
+                text: "\u{f062e}"
+                font.family: Style.iconFont
+                width: Math.round(font.pixelSize * 1.3)
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: 17
+                color: parent.parent.hovered ? Colors.primary : Colors.onSurface
             }
         }
     }

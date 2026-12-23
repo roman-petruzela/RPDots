@@ -24,38 +24,48 @@ BarPopup {
     Timer { interval: 1000; running: pop.visible; repeat: true; triggeredOnStart: true; onTriggered: pop.now = new Date() }
 
     Column {
-        width: 226
-        spacing: 8
+        width: cal.width
+        spacing: 10
 
-        Column {
-            spacing: 2
-            Text {
-                text: Qt.formatTime(pop.now, "HH:mm:ss")
-                font.family: Style.font
-                font.pixelSize: 20
-                font.weight: Font.DemiBold
-                color: Colors.onSurface
-            }
-            Text {
-                text: Qt.formatDate(pop.now, "dddd d. MMMM yyyy")
-                font.family: Style.font
-                font.pixelSize: Style.caption
-                color: Colors.primary
-            }
-        }
-
-        Rectangle { width: parent.width; height: 1; color: Qt.alpha(Colors.outlineVariant, 0.7) }
-
-        CalendarWidget {
-            id: cal
+        Rectangle {
             width: parent.width
-            cell: 22
-            function reset() {
-                const d = new Date()
-                viewYear = d.getFullYear()
-                viewMonth = d.getMonth()
-                build()
+            height: head.height + 24
+            radius: Style.radiusM
+            color: Colors.primaryContainer
+
+            Column {
+                id: head
+                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+
+                Row {
+                    spacing: 6
+                    Text {
+                        id: hm
+                        text: Qt.formatTime(pop.now, "HH:mm")
+                        font.family: Style.textFont
+                        font.pixelSize: 36
+                        font.weight: Font.Bold
+                        font.features: { "tnum": 1 }
+                        color: Colors.onPrimaryContainer
+                    }
+                    Text {
+                        anchors.baseline: hm.baseline
+                        text: Qt.formatTime(pop.now, "ss")
+                        font.family: Style.textFont
+                        font.pixelSize: 16
+                        font.features: { "tnum": 1 }
+                        color: Qt.alpha(Colors.onPrimaryContainer, 0.7)
+                    }
+                }
+                Text {
+                    text: pop.now.toLocaleDateString(Qt.locale("en_US"), "dddd, d MMMM")
+                    font.family: Style.textFont
+                    font.pixelSize: Style.body
+                    color: Colors.onPrimaryContainer
+                }
             }
         }
+
+        CalendarWidget { id: cal }
     }
 }

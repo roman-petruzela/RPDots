@@ -12,85 +12,85 @@ Scope {
     reloadableId: "rpSettingsScope"
 
     readonly property var pageList: [
-        { id: "network", group: "CONNECTIONS", icon: "󰛳", label: "Network", view: "network",
+        { id: "network", group: "Connections", icon: "󰛳", label: "Network", view: "network",
           keywords: "wifi wi-fi ethernet ip address dns vpn proton airplane speed test public" },
-        { id: "sound", group: "CONNECTIONS", icon: "󰕾", label: "Sound", view: "sound",
+        { id: "sound", group: "Connections", icon: "󰕾", label: "Sound", view: "sound",
           keywords: "audio volume output input microphone speakers headphones apps profile" },
-        { id: "bluetooth", group: "CONNECTIONS", icon: "󰂯", label: "Bluetooth", view: "bluetooth",
+        { id: "bluetooth", group: "Connections", icon: "󰂯", label: "Bluetooth", view: "bluetooth",
           keywords: "pair devices headphones controller battery" },
-        { id: "appearance", group: "PERSONALIZATION", icon: "󰏘", label: "Appearance", sections: [
-            { title: "ICONS & FONT", rows: [
+        { id: "appearance", group: "Personalization", icon: "󰏘", label: "Appearance", sections: [
+            { title: "Icons & font", rows: [
                 { key: "look.icons", label: "Icon theme", hint: "Running apps may need a restart; the shell's own icons stay." },
                 { key: "look.font", label: "Interface font" },
                 { key: "look.font_size", label: "Font size" },
             ]},
-            { title: "WINDOWS", rows: [
+            { title: "Windows", rows: [
                 { key: "niri.gaps", label: "Gaps", hint: "Space between windows and around the screen edge.", suffix: " px" },
                 { key: "niri.corner_radius", label: "Corner radius", hint: "Rounds and clips every window.", suffix: " px", zero: "Off" },
                 { key: "niri.focus_ring_width", label: "Focus ring", hint: "Outline of the focused window. Colors follow the wallpaper.", suffix: " px", zero: "Off" },
                 { key: "niri.inactive_opacity", label: "Inactive window opacity", hint: "Fade windows that don't have focus.", percent: true, step: 0.05 },
             ]},
-            { title: "SHADOWS", rows: [
+            { title: "Shadows", rows: [
                 { key: "niri.shadow", label: "Window shadows" },
                 { key: "niri.shadow_softness", label: "Softness", hint: "Blur radius of the shadow.", suffix: " px" },
                 { key: "niri.shadow_spread", label: "Spread", hint: "How far the shadow reaches past the window.", suffix: " px" },
                 { key: "niri.shadow_offset", label: "Vertical offset", hint: "Positive drops the shadow below the window.", suffix: " px" },
             ]},
-            { title: "BORDER", rows: [
+            { title: "Border", rows: [
                 { key: "niri.border", label: "Window border", hint: "A solid border inside the window edge, in the wallpaper's colors. Unlike the focus ring it takes up space." },
                 { key: "niri.border_width", label: "Border width", suffix: " px" },
             ]},
-            { title: "TABBED COLUMNS", rows: [
+            { title: "Tabbed columns", rows: [
                 { key: "niri.tab_indicator", label: "Tab indicator", hint: "Bar showing the tabs of a tabbed column (Mod+W)." },
                 { key: "niri.tab_position", label: "Position", labels: ["Left", "Right", "Top", "Bottom"] },
                 { key: "niri.tab_width", label: "Thickness", suffix: " px" },
                 { key: "niri.tab_single", label: "Hide with a single tab" },
             ]},
-            { title: "BLUR", rows: [
+            { title: "Blur", rows: [
                 { key: "niri.blur_passes", label: "Passes", hint: "More passes = stronger blur, more GPU work." },
                 { key: "niri.blur_offset", label: "Radius", hint: "Sample distance per pass.", step: 0.5, decimals: 1 },
                 { key: "niri.blur_noise", label: "Noise", hint: "Grain on top of the blur, hides banding.", step: 0.01 },
                 { key: "niri.blur_saturation", label: "Saturation", hint: "Color boost of whatever is behind.", step: 0.05, suffix: "×" },
             ]},
-            { title: "BAR", rows: [
+            { title: "Bar", rows: [
                 { key: "bar.claude", label: "Claude usage", hint: "5-hour and weekly limits in the bar (needs the tokenusage package)." },
-                { key: "bar.cava", label: "Audio visualizer", hint: "Number of bars next to the window title while music plays.", suffix: " bars", zero: "Off" },
+                { key: "bar.cava", label: "Audio visualizer", hint: "Number of bars next to the window title.", suffix: " bars", zero: "Off" },
             ]},
-            { title: "ANIMATIONS", rows: [
+            { title: "Animations", rows: [
                 { key: "niri.animations", label: "Animations", hint: "Window, workspace and overview animations." },
                 { key: "niri.anim_slowdown", label: "Animation duration", hint: "1× is niri's default speed, higher is slower.", step: 0.05, suffix: "×" },
             ]},
         ]},
-        { id: "windows", group: "PERSONALIZATION", icon: "󰕰", label: "Windows", sections: [
-            { title: "LAYOUT", rows: [
+        { id: "windows", group: "Personalization", icon: "󰕰", label: "Windows", sections: [
+            { title: "Layout", rows: [
                 { key: "niri.default_width", label: "New column width", hint: "Width of newly opened windows.", labels: ["1/3", "1/2", "2/3", "Full"] },
                 { key: "niri.default_display", label: "New column display", hint: "Tabbed columns stack windows as tabs.", labels: ["Columns", "Tabs"] },
                 { key: "niri.center_column", label: "Center focused column", labels: ["Never", "Always", "On overflow"] },
                 { key: "niri.center_single", label: "Center a lone window", hint: "A single column on a workspace sits in the middle." },
                 { key: "niri.empty_ws_first", label: "Empty workspace on top", hint: "Keep an empty workspace above the first one too." },
             ]},
-            { title: "SPACE", rows: [
+            { title: "Space", rows: [
                 { key: "niri.struts_h", label: "Side margins", hint: "Keep this much free on the left and right; windows still scroll into it.", suffix: " px", step: 4 },
                 { key: "niri.struts_v", label: "Top & bottom margins", suffix: " px", step: 4 },
                 { key: "niri.insert_hint", label: "Insert hint", hint: "Show where a dragged window will land." },
             ]},
-            { title: "OVERVIEW", rows: [
+            { title: "Overview", rows: [
                 { key: "niri.overview_zoom", label: "Overview zoom", hint: "Size of workspaces in the overview (Mod+O).", percent: true, step: 0.05 },
                 { key: "niri.hot_corner", label: "Hot corner", hint: "Push the pointer into this corner to open the overview.",
                   labels: ["Off", "Top left", "Top right", "Bottom left", "Bottom right"] },
             ]},
-            { title: "FOCUS", rows: [
+            { title: "Focus", rows: [
                 { key: "input.focus_follows_mouse", label: "Focus follows mouse", hint: "Hovering a window focuses it, without scrolling the view." },
                 { key: "input.warp_mouse", label: "Pointer follows focus", hint: "Move the pointer to windows focused from the keyboard." },
                 { key: "input.ws_back_forth", label: "Workspace back and forth", hint: "Switching to the current workspace jumps to the previous one." },
             ]},
-            { title: "DECORATIONS", rows: [
+            { title: "Decorations", rows: [
                 { key: "niri.prefer_no_csd", label: "Ask apps not to draw their own title bars", hint: "Apps started afterwards get plain windows; some (Zed, browsers) draw theirs anyway." },
                 { key: "niri.hotkey_overlay", label: "Shortcut cheat sheet at login", hint: "niri's overlay of important shortcuts (Mod+Shift+/ shows it any time)." },
             ]},
         ]},
-        { id: "theme", group: "PERSONALIZATION", icon: "󰸌", label: "Theme", sections: [
-            { title: "COLORS", rows: [
+        { id: "theme", group: "Personalization", icon: "󰸌", label: "Theme", sections: [
+            { title: "Colors", rows: [
                 { kind: "button", action: "wallpaper", label: "Wallpaper", hint: "Pick a wallpaper; the whole theme follows it.", icon: "󰸉", text: "Choose…" },
                 { key: "theme.scheme", label: "Color scheme", hint: "How matugen derives the palette from the wallpaper.",
                   labels: ["Tonal spot", "Content", "Expressive", "Fidelity", "Fruit salad", "Rainbow", "Neutral"] },
@@ -99,18 +99,18 @@ Scope {
                 { key: "theme.accent2", label: "Second accent", hint: "A second wallpaper color for headings, icons and status; off follows the main color.", labels: ["From wallpaper", "Off"] },
                 { kind: "button", action: "theme", label: "Regenerate theme", hint: "Scheme, contrast, monochrome and second accent apply on the next regenerate.", icon: "󰑓", text: "Apply now" },
             ]},
-            { title: "TERMINAL & APPS", rows: [
+            { title: "Terminal & apps", rows: [
                 { key: "theme.terminal_opacity", label: "Terminal opacity", hint: "kitty background; running terminals update live.", percent: true, step: 0.05 },
                 { key: "theme.terminal_font", label: "Terminal font size", suffix: " pt", step: 0.5, decimals: 1 },
                 { key: "theme.spotify_opacity", label: "Spotify opacity", hint: "Spotify can't do real transparency, so text fades too.", percent: true, step: 0.05 },
             ]},
-            { title: "THEMED APPS", rows: [
+            { title: "Themed apps", rows: [
                 { kind: "note", text: "Modules that repaint an app after each wallpaper change (modules.conf)." },
                 { kind: "modules" },
             ]},
         ]},
-        { id: "keyboard", group: "PERSONALIZATION", icon: "󰌌", label: "Keyboard", sections: [
-            { title: "LAYOUT", rows: [
+        { id: "keyboard", group: "Personalization", icon: "󰌌", label: "Keyboard", sections: [
+            { title: "Layout", rows: [
                 { key: "input.kb_layouts", label: "Layouts", hint: "Comma-separated XKB codes, e.g. cz,us or us,de." },
                 { key: "input.kb_switch", label: "Switch layout with", hint: "Mod+Space always switches too.",
                   labels: ["Alt+Shift", "Ctrl+Shift", "Caps Lock", "Nothing"] },
@@ -118,14 +118,14 @@ Scope {
                 { key: "input.caps_lock", label: "Caps Lock key", labels: ["Caps Lock", "Escape", "Ctrl", "Swap with Esc", "Disabled"] },
                 { key: "input.compose", label: "Compose key", hint: "Type special characters in sequences.", labels: ["None", "Right Alt", "Right Ctrl", "Menu"] },
             ]},
-            { title: "TYPING", rows: [
+            { title: "Typing", rows: [
                 { key: "input.repeat_delay", label: "Repeat delay", hint: "How long to hold a key before it repeats.", suffix: " ms", step: 25 },
                 { key: "input.repeat_rate", label: "Repeat rate", hint: "Characters per second while held.", suffix: "/s" },
                 { key: "input.numlock", label: "Num Lock on at start" },
             ]},
         ]},
-        { id: "mouse", group: "PERSONALIZATION", icon: "󰍽", label: "Mouse & touchpad", sections: [
-            { title: "TOUCHPAD", rows: [
+        { id: "mouse", group: "Personalization", icon: "󰍽", label: "Mouse & touchpad", sections: [
+            { title: "Touchpad", rows: [
                 { key: "input.touchpad_tap", label: "Tap to click" },
                 { key: "input.touchpad_drag", label: "Tap and drag", hint: "Double-tap and hold to drag." },
                 { key: "input.touchpad_drag_lock", label: "Drag lock", hint: "Briefly lifting the finger doesn't drop what you drag." },
@@ -139,22 +139,22 @@ Scope {
                   labels: ["Default", "Areas", "Fingers"] },
                 { key: "input.touchpad_tap_map", label: "Two/three-finger tap", labels: ["Right / middle", "Middle / right"] },
             ]},
-            { title: "MOUSE", rows: [
+            { title: "Mouse", rows: [
                 { key: "input.mouse_accel", label: "Pointer speed", hint: "−1 slowest, 1 fastest.", step: 0.05 },
                 { key: "input.mouse_profile", label: "Acceleration", hint: "Flat is usual for games.", labels: ["Adaptive", "Flat"] },
                 { key: "input.mouse_natural", label: "Natural scrolling" },
                 { key: "input.mouse_scroll", label: "Scroll speed", step: 0.05, suffix: "×" },
                 { key: "input.mouse_left_handed", label: "Left-handed", hint: "Swap left and right buttons." },
             ]},
-            { title: "CURSOR", rows: [
+            { title: "Cursor", rows: [
                 { key: "cursor.theme", label: "Cursor theme", hint: "Changes right away where niri draws the cursor; apps that draw their own (GTK3, XWayland, this window) pick it up after a restart." },
                 { key: "cursor.size", label: "Cursor size", suffix: " px", step: 2 },
                 { key: "cursor.hide_typing", label: "Hide while typing", hint: "Can confuse mouselook in some Wine games." },
                 { key: "cursor.hide_after", label: "Hide when idle", hint: "Hide the pointer after this long without movement.", suffix: " s", zero: "Never" },
             ]},
         ]},
-        { id: "notifications", group: "PERSONALIZATION", icon: "󰂚", label: "Notifications & idle", sections: [
-            { title: "NOTIFICATIONS", rows: [
+        { id: "notifications", group: "Personalization", icon: "󰂚", label: "Notifications & idle", sections: [
+            { title: "Notifications", rows: [
                 { key: "notify.dnd", label: "Do not disturb", hint: "Hide notifications until turned off." },
                 { key: "notify.position", label: "Position",
                   labels: ["Top left", "Top center", "Top right", "Bottom left", "Bottom center", "Bottom right"] },
@@ -162,50 +162,51 @@ Scope {
                 { key: "notify.max_visible", label: "Visible at once" },
                 { kind: "button", action: "test-notify", label: "Test", hint: "Send a sample notification.", icon: "󰂚", text: "Send" },
             ]},
-            { title: "SOUNDS", rows: [
+            { title: "Sounds", rows: [
                 { key: "sounds.volume", label: "Volume feedback", hint: "Play a sound after changing volume with a slider." },
                 { key: "sounds.devices", label: "Device sounds", hint: "Play a sound when a USB device is plugged in or removed." },
             ]},
-            { title: "IDLE", rows: [
+            { title: "Idle", rows: [
                 { key: "idle.lock_min", label: "Lock screen after", suffix: " min", zero: "Never" },
                 { key: "idle.screen_off_min", label: "Turn screens off after", suffix: " min", zero: "Never" },
                 { key: "idle.lock_on_sleep", label: "Lock before sleep" },
                 { kind: "button", action: "lock", label: "Lock now", icon: "󰌾", text: "Lock" },
             ]},
         ]},
-        { id: "apps", group: "APPS", icon: "󰀻", label: "Applications", view: "apps",
+        { id: "apps", group: "Apps", icon: "󰀻", label: "Applications", view: "apps",
           keywords: "installed default open with browser mail pdf autostart startup login launcher hide uninstall" },
-        { id: "history", group: "APPS", icon: "󰋚", label: "History", view: "history",
+        { id: "history", group: "Apps", icon: "󰋚", label: "History", view: "history",
           keywords: "notifications clipboard terminal shell zsh commands recent" },
-        { id: "nightlight", group: "PERSONALIZATION", icon: "󰖔", label: "Night light", view: "nightlight",
+        { id: "nightlight", group: "Personalization", icon: "󰖔", label: "Night light", view: "nightlight",
           keywords: "blue light warm color temperature evening wlsunset redshift" },
-        { id: "accessibility", group: "PERSONALIZATION", icon: "󰖷", label: "Accessibility", sections: [
-            { title: "VISION", rows: [
+        { id: "accessibility", group: "Personalization", icon: "󰖷", label: "Accessibility", sections: [
+            { title: "Vision", rows: [
                 { key: "a11y.text_scale", label: "Text size", hint: "Scales text in GTK apps (Thunar, Zed…), live.", percent: true, step: 0.05 },
                 { key: "cursor.size", label: "Cursor size", suffix: " px", step: 2 },
                 { key: "niri.focus_ring_width", label: "Focus ring", hint: "A thicker ring makes the focused window easier to spot.", suffix: " px", zero: "Off" },
                 { kind: "button", action: "orca", label: "Screen reader", hint: "Orca reads the screen aloud (needs the orca package). Super+Alt+S toggles it too.", icon: "󰗅", text: "Start / stop" },
             ]},
-            { title: "MOTION", rows: [
+            { title: "Motion", rows: [
                 { key: "niri.animations", label: "Animations", hint: "Turn off to reduce motion." },
+                { key: "ui.reduce_transparency", label: "Reduce transparency", hint: "Solid shell panels instead of see-through ones." },
                 { key: "niri.anim_slowdown", label: "Animation duration", step: 0.05, suffix: "×" },
             ]},
-            { title: "TIMING", rows: [
+            { title: "Timing", rows: [
                 { key: "notify.timeout", label: "Keep notifications for", suffix: " s", zero: "Until dismissed" },
                 { key: "input.repeat_delay", label: "Key repeat delay", hint: "Longer avoids accidental repeated letters.", suffix: " ms", step: 25 },
                 { key: "input.repeat_rate", label: "Key repeat rate", suffix: "/s" },
             ]},
         ]},
-        { id: "shortcuts", group: "APPS", icon: "󰌌", label: "Shortcuts", view: "shortcuts",
+        { id: "shortcuts", group: "Apps", icon: "󰌌", label: "Shortcuts", view: "shortcuts",
           keywords: "keybindings keys binds hotkeys remap niri" },
-        { id: "displays", group: "SYSTEM", icon: "󰍹", label: "Displays", view: "displays",
+        { id: "displays", group: "System", icon: "󰍹", label: "Displays", view: "displays",
           keywords: "monitor screen resolution refresh rate hz scale rotation orientation vrr arrange" },
-        { id: "about", group: "SYSTEM", icon: "󰋼", label: "About", view: "about", keywords: "system info hardware cpu gpu memory disk kernel version" },
-        { id: "updates", group: "SYSTEM", icon: "󰚰", label: "Updates", view: "updates", keywords: "upgrade pacman paru aur flatpak" },
-        { id: "packages", group: "SYSTEM", icon: "󰏖", label: "Packages", view: "packages", keywords: "install remove uninstall pacman aur flatpak orphans cache" },
-        { id: "firewall", group: "SYSTEM", icon: "󰒃", label: "Firewall", view: "firewall", keywords: "firewalld ports services security network" },
-        { id: "power", group: "SYSTEM", icon: "󰂄", label: "Power", sections: [
-            { title: "MODE", rows: [ { kind: "power" } ]},
+        { id: "about", group: "System", icon: "󰋼", label: "About", view: "about", keywords: "system info hardware cpu gpu memory disk kernel version" },
+        { id: "updates", group: "System", icon: "󰚰", label: "Updates", view: "updates", keywords: "upgrade pacman paru aur flatpak" },
+        { id: "packages", group: "System", icon: "󰏖", label: "Packages", view: "packages", keywords: "install remove uninstall pacman aur flatpak orphans cache" },
+        { id: "firewall", group: "System", icon: "󰒃", label: "Firewall", view: "firewall", keywords: "firewalld ports services security network" },
+        { id: "power", group: "System", icon: "󰂄", label: "Power", sections: [
+            { title: "Mode", rows: [ { kind: "power" } ]},
         ]},
         { id: "storage", icon: "󰋊", label: "Storage", view: "storage",
           keywords: "disk space clean cache trash smart health free" },
@@ -223,8 +224,8 @@ Scope {
           keywords: "print cups queue scanner" },
         { id: "gaming", icon: "󰊴", label: "Gaming", view: "gaming",
           keywords: "gamemode mangohud fps overlay steam gamescope" },
-        { id: "tools", group: "SYSTEM", icon: "󰒓", label: "Maintenance", sections: [
-            { title: "MAINTENANCE", rows: [
+        { id: "tools", group: "System", icon: "󰒓", label: "Maintenance", sections: [
+            { title: "Maintenance", rows: [
                 { kind: "button", action: "reset", label: "Reset everything", hint: "Forget everything set in this window (settings.json).", icon: "󰦛", text: "Reset" },
                 { kind: "button", action: "dotfiles", label: "Open dotfiles", hint: "The dotfiles repository in yazi", icon: "󰉋", text: "Open" },
             ]},
@@ -232,19 +233,19 @@ Scope {
     ]
 
     readonly property var groups: [
-        { name: "SYSTEM", ids: ["about", "updates", "packages", "storage", "power", "backup", "tools"] },
-        { name: "DEVICES", ids: ["displays", "sound", "bluetooth", "keyboard", "mouse", "devices", "printers"] },
-        { name: "NETWORK", ids: ["network", "firewall"] },
-        { name: "APPS", ids: ["apps", "shortcuts", "history", "gaming"] },
-        { name: "PERSONALIZATION", ids: ["appearance", "windows", "theme", "nightlight", "notifications"] },
-        { name: "ACCOUNT", ids: ["account", "privacy", "timelang", "accessibility"] },
+        { name: "System", ids: ["about", "updates", "packages", "storage", "power", "backup", "tools"] },
+        { name: "Devices", ids: ["displays", "sound", "bluetooth", "keyboard", "mouse", "devices", "printers"] },
+        { name: "Network", ids: ["network", "firewall"] },
+        { name: "Apps", ids: ["apps", "shortcuts", "history", "gaming"] },
+        { name: "Personalization", ids: ["appearance", "windows", "theme", "nightlight", "notifications"] },
+        { name: "Account", ids: ["account", "privacy", "timelang", "accessibility"] },
     ]
     readonly property var pages: {
         const gs = Array.from(groups), all = Array.from(pageList)
         const listed = [].concat(...gs.map(g => Array.from(g.ids)))
         const out = [].concat(...gs.map(g => Array.from(g.ids).map(id => all.find(p => p.id === id))
                                            .filter(p => p).map(p => Object.assign({}, p, { group: g.name }))))
-        return out.concat(all.filter(p => !listed.includes(p.id)).map(p => Object.assign({}, p, { group: "OTHER" })))
+        return out.concat(all.filter(p => !listed.includes(p.id)).map(p => Object.assign({}, p, { group: "Other" })))
     }
 
     PersistentProperties {
@@ -275,7 +276,6 @@ Scope {
         FloatingWindow {
             id: root
 
-            readonly property string fontFamily: Style.font
             readonly property string bin: Quickshell.env("HOME") + "/.local/bin/"
 
             title: "RPSettings"
@@ -491,6 +491,7 @@ Scope {
             property Component rowDelegate: Component {
                 Column {
                     id: rd
+                    spacing: 2
                     required property var modelData
                     readonly property var d: modelData
                     readonly property var s: d.key ? (root.settings[d.key] ?? null) : null
@@ -643,7 +644,7 @@ Scope {
             Rectangle {
                 id: bg
                 anchors.fill: parent
-                color: Qt.alpha(Colors.surface, 0.86)
+                color: Style.glass(Colors.surface, 0.86)
                 focus: true
                 Keys.onEscapePressed: {
                     if (root.query !== "") search.text = ""
@@ -668,7 +669,7 @@ Scope {
                     id: sidebar
                     width: 240
                     anchors { top: parent.top; bottom: parent.bottom; left: parent.left }
-                    color: Qt.alpha(Colors.surfaceContainer, 0.7)
+                    color: Style.glass(Colors.surfaceContainer, 0.7)
 
                     Rectangle {
                         anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
@@ -686,7 +687,7 @@ Scope {
                             height: 40
                             SLabel {
                                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                                text: "Settings"
+                                text: "RPSettings"
                                 font.pixelSize: 20
                                 font.weight: Font.DemiBold
                             }
@@ -706,11 +707,26 @@ Scope {
                     SWheel { flick: navFlick }
                     Flickable {
                         id: navFlick
+                        FocusScroll { flick: navFlick }
                         anchors { left: parent.left; right: parent.right; top: nav.bottom; bottom: parent.bottom; leftMargin: 14; rightMargin: 14; bottomMargin: 14 }
                         contentHeight: navCol.implicitHeight
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         ScrollBar.vertical: SScrollBar {}
+
+                        function showCurrent() {
+                            const item = navRepeater.itemAt(persist.page)
+                            if (!item) return
+                            const bottom = item.y + item.height
+                            if (item.y < contentY) contentY = item.y
+                            else if (bottom > contentY + height) contentY = bottom - height
+                        }
+                        onContentHeightChanged: Qt.callLater(showCurrent)
+                        onHeightChanged: Qt.callLater(showCurrent)
+                        Connections {
+                            target: persist
+                            function onPageChanged() { Qt.callLater(navFlick.showCurrent) }
+                        }
 
                         Column {
                             id: navCol
@@ -718,6 +734,7 @@ Scope {
                             spacing: 2
 
                             Repeater {
+                                id: navRepeater
                                 model: root.pages
                                 Column {
                                     required property var modelData
@@ -743,7 +760,7 @@ Scope {
                                         width: parent.width
                                         height: 36
                                         radius: Style.radiusS
-                                        color: sel ? Qt.alpha(Colors.primary, 0.18)
+                                        color: sel ? Colors.primaryContainer
                                             : navHover.hovered ? Qt.alpha(Colors.onSurface, 0.05) : "transparent"
                                         Behavior on color { ColorAnimation { duration: Style.fast } }
                                         HoverHandler { id: navHover }
@@ -754,18 +771,18 @@ Scope {
                                             width: 20
                                             horizontalAlignment: Text.AlignHCenter
                                             text: modelData.icon
-                                            font.family: root.fontFamily
+                                            font.family: Style.iconFont
                                             font.pixelSize: 16
-                                            color: sel ? Colors.primary : Colors.onSurfaceVariant
+                                            color: sel ? Colors.onPrimaryContainer : Colors.onSurfaceVariant
                                         }
                                         Text {
                                             anchors { left: navIcon.right; leftMargin: 12; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                                             text: modelData.label
                                             elide: Text.ElideRight
-                                            font.family: root.fontFamily
+                                            font.family: Style.textFont
                                             font.pixelSize: Style.body
                                             font.weight: sel ? Font.Medium : Font.Normal
-                                            color: sel ? Colors.onSurface : Colors.onSurfaceVariant
+                                            color: sel ? Colors.onPrimaryContainer : Colors.onSurfaceVariant
                                         }
                                         MouseArea {
                                             anchors.fill: parent
@@ -805,6 +822,7 @@ Scope {
                     SWheel { flick: flick }
                     Flickable {
                         id: flick
+                        FocusScroll { flick: flick }
                         visible: root.query !== "" || !root.page.view
                         anchors { top: pageTitle.bottom; topMargin: 4; left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: jobPanel.occupied }
                         contentHeight: pageCol.implicitHeight + 32
@@ -903,8 +921,8 @@ Scope {
                         width: Math.min(implicitWidth, contentArea.width - 32)
                         text: root.error
                         wrapMode: Text.WordWrap
-                        font.family: root.fontFamily
-                        font.pixelSize: 12
+                        font.family: Style.textFont
+                        font.pixelSize: Style.footnote
                         color: Colors.onSurface
                     }
                 }

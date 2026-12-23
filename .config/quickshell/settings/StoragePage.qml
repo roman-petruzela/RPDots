@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -117,7 +118,7 @@ Item {
             }
             Item { width: 1; height: 6 }
 
-            SHeading { text: "CLEAN UP  ·  " + page.human(page.reclaimable) + " RECLAIMABLE" }
+            SHeading { text: "Clean up  ·  " + page.human(page.reclaimable) + " reclaimable" }
             Repeater {
                 model: (page.st?.items ?? []).filter(i => i.id !== "cache")
                 CleanRow {
@@ -130,7 +131,7 @@ Item {
                 }
             }
 
-            SHeading { text: "APP CACHES  ·  " + page.human((page.st?.items ?? []).find(i => i.id === "cache")?.size ?? 0) }
+            SHeading { text: "App caches  ·  " + page.human((page.st?.items ?? []).find(i => i.id === "cache")?.size ?? 0) }
             SHint {
                 width: parent.width
                 leftPadding: 14; rightPadding: 14; bottomPadding: 6
@@ -151,7 +152,7 @@ Item {
             Item {
                 width: parent.width
                 height: 50
-                SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "LARGEST IN YOUR HOME FOLDER" }
+                SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "Largest in your home folder" }
                 Row {
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     spacing: 8
@@ -172,7 +173,7 @@ Item {
                         width: 200
                         elide: Text.ElideRight
                         text: modelData.name
-                        font.pixelSize: 12
+                        font.pixelSize: Style.footnote
                     }
                     Rectangle {
                         anchors { left: hn.right; leftMargin: 12; right: hs.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -198,7 +199,7 @@ Item {
                 }
             }
 
-            SHeading { text: "DISK HEALTH" }
+            SHeading { text: "Disk health" }
             SRow {
                 label: "SMART status"
                 hint: "Health, wear and temperature of every disk (smartctl, asks for your password)."

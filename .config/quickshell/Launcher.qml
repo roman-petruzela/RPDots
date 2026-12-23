@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Controls
 import "Colors.js" as Colors
 import "settings"
 import qs
@@ -105,9 +106,8 @@ Scope {
         FloatingWindow {
             id: root
 
-            readonly property string fontFamily: Style.font
-            readonly property int rowH: 34
-            readonly property int maxRows: 12
+            readonly property int rowH: 44
+            readonly property int maxRows: 9
             readonly property int pad: 12
 
             property var results: []
@@ -118,10 +118,10 @@ Scope {
             title: "RPLauncher"
             visible: true
             color: "transparent"
-            implicitWidth: 540
+            implicitWidth: 600
             implicitHeight: panel.height
-            minimumSize: Qt.size(540, panel.height)
-            maximumSize: Qt.size(540, panel.height)
+            minimumSize: Qt.size(600, panel.height)
+            maximumSize: Qt.size(600, panel.height)
             onClosed: outer.hide()
 
             BackgroundEffect.blurRegion: Region { item: panel; radius: Style.radiusM }
@@ -266,7 +266,7 @@ Scope {
                 width: parent.width
                 height: field.height + root.maxRows * root.rowH + 3 * root.pad
                 radius: Style.radiusM
-                color: Qt.alpha(Colors.surfaceContainer, 0.9)
+                color: Style.glass(Colors.surfaceContainer, 0.9)
                 border.color: Colors.outlineVariant
                 border.width: 1
 
@@ -274,13 +274,15 @@ Scope {
                     id: field
                     x: root.pad + 8; y: root.pad
                     width: parent.width - 2 * root.pad - 16
-                    height: 36
+                    height: 44
 
                     Text {
                         id: glyph
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                         text: "\uf002"
-                        font.family: root.fontFamily
+                        font.family: Style.iconFont
+                        width: 28
+                        horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: 16
                         color: Colors.primary
                     }
@@ -292,8 +294,8 @@ Scope {
                             verticalCenter: parent.verticalCenter
                         }
                         focus: true
-                        font.family: root.fontFamily
-                        font.pixelSize: 16
+                        font.family: Style.textFont
+                        font.pixelSize: 19
                         color: Colors.onSurface
                         selectionColor: Qt.alpha(Colors.primary, 0.4)
                         clip: true
@@ -323,9 +325,9 @@ Scope {
 
                     Text {
                         id: counter
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                         text: root.results.length
-                        font.family: root.fontFamily
+                        font.family: Style.textFont
                         font.pixelSize: Style.body
                         color: Colors.outline
                     }
@@ -341,13 +343,26 @@ Scope {
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.results
 
+                    ScrollBar.vertical: ScrollBar {
+                        id: scrollBar
+                        visible: list.contentHeight > list.height
+                        policy: ScrollBar.AlwaysOn
+                        padding: 0
+                        contentItem: Rectangle {
+                            implicitWidth: 4
+                            radius: 2
+                            color: scrollBar.pressed ? Colors.primary : Colors.outline
+                        }
+                        background: Item {}
+                    }
+
                     delegate: Rectangle {
                         id: row
                         required property var modelData
                         required property int index
                         readonly property bool sel: index === root.selected
 
-                        width: list.width
+                        width: list.width - (scrollBar.visible ? 10 : 0)
                         height: root.rowH
                         radius: Style.radiusS
                         color: sel ? Colors.primaryContainer : "transparent"
@@ -356,23 +371,36 @@ Scope {
                             id: icon
                             visible: row.modelData.kind === "app"
                             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                            implicitSize: 22
+                            implicitSize: 28
                             source: visible ? outer.appIcon(row.modelData.icon) : ""
                         }
 
                         Text {
+                            id: title
                             anchors {
-                                left: parent.left; leftMargin: 42; right: parent.right; rightMargin: 10
+                                left: parent.left; leftMargin: 48; right: hint.left; rightMargin: 12
                                 verticalCenter: parent.verticalCenter
                             }
                             textFormat: row.modelData.kind === "calc" ? Text.PlainText : Text.StyledText
                             text: row.modelData.kind === "calc" ? row.modelData.title
                                 : root.highlight(row.modelData.title, root.query)
                             elide: Text.ElideRight
-                            font.family: root.fontFamily
+                            font.family: Style.textFont
                             font.pixelSize: 15
                             font.weight: row.modelData.kind === "calc" ? Font.DemiBold : Font.Normal
                             color: row.sel ? Colors.onPrimaryContainer : Colors.onSurface
+                        }
+
+                        Text {
+                            id: hint
+                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            width: Math.min(implicitWidth, Math.max(140, row.width - 72 - title.implicitWidth))
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            text: row.modelData.sub
+                            font.family: Style.textFont
+                            font.pixelSize: Style.footnote
+                            color: row.sel ? Colors.onPrimaryContainer : Colors.onSurfaceVariant
                         }
 
                         HoverSelect {

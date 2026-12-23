@@ -50,7 +50,7 @@ Item {
                 }
             }
 
-            SHeading { text: "SIGN-IN" }
+            SHeading { text: "Sign-in" }
             SRow {
                 label: "Password"
                 hint: "Also unlocks the keyring at login. Opens passwd in a terminal."
@@ -67,7 +67,7 @@ Item {
                 SButton { icon: "󰆍"; text: "Change…"; onClicked: page.term("cat /etc/shells; echo; chsh") }
             }
 
-            SHeading { text: "DETAILS" }
+            SHeading { text: "Details" }
             SRow {
                 label: "Groups"
                 hint: (page.acc?.groups ?? []).join(", ")
@@ -78,7 +78,7 @@ Item {
                 SButton { icon: "󰉋"; text: "Open"; onClicked: Quickshell.execDetached(["xdg-open", page.acc.home]) }
             }
 
-            SHeading { text: "PASSWORDS & KEYS" }
+            SHeading { text: "Passwords & keys" }
             SRow {
                 label: "Keyring"
                 hint: "gnome-keyring stores Wi-Fi, browser and app secrets · " + (page.acc?.keyring ?? "")
@@ -89,7 +89,7 @@ Item {
                 }
             }
 
-            SHeading { text: "RECENT SIGN-INS" }
+            SHeading { text: "Recent sign-ins" }
             Repeater {
                 model: page.acc?.logins ?? []
                 SMono {

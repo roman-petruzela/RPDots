@@ -1,139 +1,120 @@
 import QtQuick
 import "Colors.js" as Colors
+import "settings"
 import qs
 
-Item {
-    implicitWidth: 340
-    implicitHeight: headerRow.height + 10 + dayNamesRow.height + 6 + calGrid.height
+Column {
+    id: cal
+    spacing: 8
 
-    property int cell: 26
-    property int viewYear:  (new Date()).getFullYear()
-    property int viewMonth: (new Date()).getMonth()
+    property int cell: 34
+    property int viewYear: new Date().getFullYear()
+    property int viewMonth: new Date().getMonth()
+    readonly property bool onThisMonth: {
+        const d = new Date()
+        return viewYear === d.getFullYear() && viewMonth === d.getMonth()
+    }
+    width: 7 * cell
 
-    readonly property var monthNames: [
-        "January","February","March","April","May","June",
-        "July","August","September","October","November","December"
-    ]
-
-    ListModel { id: calModel }
+    ListModel { id: days }
 
     function build() {
-        calModel.clear()
-        var first = new Date(viewYear, viewMonth, 1).getDay()
-        first = first === 0 ? 7 : first
-        var dim  = new Date(viewYear, viewMonth + 1, 0).getDate()
-        var prev = new Date(viewYear, viewMonth, 0).getDate()
-
-        for (var i = first - 1; i > 0; i--)
-            calModel.append({ d: prev - i + 1, cur: false, now: false })
-
-        var today = new Date()
-        var ty = today.getFullYear(), tm = today.getMonth(), td = today.getDate()
-        for (var day = 1; day <= dim; day++)
-            calModel.append({ d: day, cur: true, now: (viewYear===ty && viewMonth===tm && day===td) })
-
-        var rem = 42 - calModel.count
-        for (var n = 1; n <= rem; n++)
-            calModel.append({ d: n, cur: false, now: false })
+        days.clear()
+        const lead = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7
+        const today = new Date().toDateString()
+        for (let i = 0; i < 42; i++) {
+            const d = new Date(viewYear, viewMonth, 1 - lead + i)
+            days.append({ d: d.getDate(), cur: d.getMonth() === viewMonth,
+                          now: d.toDateString() === today, weekend: i % 7 > 4 })
+        }
     }
-
-    function prevMonth() {
-        if (viewMonth === 0) { viewMonth = 11; viewYear-- }
-        else viewMonth--
+    function shift(n) {
+        const d = new Date(viewYear, viewMonth + n, 1)
+        viewYear = d.getFullYear()
+        viewMonth = d.getMonth()
         build()
     }
-
-    function nextMonth() {
-        if (viewMonth === 11) { viewMonth = 0; viewYear++ }
-        else viewMonth++
+    function reset() {
+        viewYear = new Date().getFullYear()
+        viewMonth = new Date().getMonth()
         build()
     }
 
     Component.onCompleted: build()
 
-    Item {
-        id: headerRow
-        width: parent.width
-        height: 24
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: monthNames[viewMonth] + " " + viewYear
-            font.pixelSize: Style.body
-            font.weight: Font.Medium
-            color: Colors.onSurface
-        }
-
-        Row {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-
-            Rectangle {
-                width: 24; height: 24; radius: 6
-                color: prevHover.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                Behavior on color { ColorAnimation { duration: Style.fast } }
-                Text { anchors.centerIn: parent; text: "‹"; font.pixelSize: 15; color: Colors.onSurfaceVariant }
-                MouseArea { id: prevHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: prevMonth() }
-            }
-            Rectangle {
-                width: 24; height: 24; radius: 6
-                color: nextHover.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                Behavior on color { ColorAnimation { duration: Style.fast } }
-                Text { anchors.centerIn: parent; text: "›"; font.pixelSize: 15; color: Colors.onSurfaceVariant }
-                MouseArea { id: nextHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: nextMonth() }
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        property real accum: 0
+        onWheel: e => {
+            accum += e.angleDelta.y
+            while (Math.abs(accum) >= 120) {
+                cal.shift(accum > 0 ? -1 : 1)
+                accum -= accum > 0 ? 120 : -120
             }
         }
     }
 
-    Row {
-        id: dayNamesRow
-        anchors.top: headerRow.bottom
-        anchors.topMargin: 10
+    Item {
         width: parent.width
+        height: 34
 
+        Text {
+            x: 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: Qt.locale("en_US").standaloneMonthName(cal.viewMonth) + " " + cal.viewYear
+            font.family: Style.textFont
+            font.pixelSize: Style.callout
+            font.weight: Font.DemiBold
+            color: Colors.onSurface
+        }
+        Row {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 4
+            SButton { visible: !cal.onThisMonth; flat: true; text: "Today"; onClicked: cal.reset() }
+            SButton { flat: true; icon: "\u{f0141}"; label: "Previous month"; onClicked: cal.shift(-1) }
+            SButton { flat: true; icon: "\u{f0142}"; label: "Next month"; onClicked: cal.shift(1) }
+        }
+    }
+
+    Row {
         Repeater {
-            model: ["Mo","Tu","We","Th","Fr","Sa","Su"]
+            model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
             Text {
-                width: parent.width / 7
+                required property string modelData
+                required property int index
+                width: cal.cell
                 text: modelData
-                font.pixelSize: Style.caption
-                font.weight: Font.Medium
-                color: Colors.outline
                 horizontalAlignment: Text.AlignHCenter
+                font.family: Style.textFont
+                font.pixelSize: Style.caption
+                font.weight: Font.DemiBold
+                color: index > 4 ? Colors.primary : Colors.onSurfaceVariant
             }
         }
     }
 
     Grid {
-        id: calGrid
-        anchors.top: dayNamesRow.bottom
-        anchors.topMargin: 6
-        width: parent.width
         columns: 7
-
         Repeater {
-            model: calModel
+            model: days
             Item {
-                width: calGrid.width / 7
-                height: cell + 4
+                width: cal.cell
+                height: cal.cell - 2
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: cell; height: cell
-                    radius: cell / 2
+                    width: parent.height; height: width; radius: width / 2
                     color: model.now ? Colors.primary : "transparent"
                 }
-
                 Text {
                     anchors.centerIn: parent
                     text: model.d
-                    font.pixelSize: cell >= 26 ? 12 : 11
-                    font.weight: model.now ? Font.Medium : Font.Normal
-                    color: model.now  ? Colors.onPrimary
-                         : model.cur ? Colors.onSurface
-                         : Colors.outline
+                    font.family: Style.textFont
+                    font.pixelSize: Style.body
+                    font.weight: model.now ? Font.Bold : Font.Normal
+                    color: model.now ? Colors.onPrimary
+                        : !model.cur ? Qt.alpha(Colors.onSurfaceVariant, 0.45)
+                        : model.weekend ? Colors.primary : Colors.onSurface
                 }
             }
         }

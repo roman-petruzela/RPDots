@@ -10,7 +10,7 @@ Rectangle {
     readonly property int closeDuration: Style.fast
 
     radius: Style.radiusL
-    color: Qt.alpha(Colors.surfaceContainer, 0.94)
+    color: Style.glass(Colors.surfaceContainer, 0.94)
     border.width: 1
     border.color: Colors.outlineVariant
 

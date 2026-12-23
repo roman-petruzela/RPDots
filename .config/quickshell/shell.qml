@@ -237,7 +237,8 @@ ShellRoot {
         delegate: WallpaperPreview {
             required property var modelData
             screen: modelData
-            active: wallpaperPicker.previewActive
+            // The picker draws its own backdrop on the screen it covers.
+            active: wallpaperPicker.previewActive && wallpaperPicker.screen !== modelData
             source: wallpaperPicker.previewSource
             thumb: wallpaperPicker.previewThumb
         }

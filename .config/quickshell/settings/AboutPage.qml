@@ -77,7 +77,7 @@ Item {
             id: valueText
             anchors { left: keyText.right; right: parent.right; verticalCenter: parent.verticalCenter }
             text: parent.value
-            font.pixelSize: 12
+            font.pixelSize: Style.footnote
             wrapMode: Text.Wrap
         }
     }
@@ -92,7 +92,7 @@ Item {
         Item {
             width: parent.width
             height: 18
-            SLabel { anchors.verticalCenter: parent.verticalCenter; text: parent.parent.label; font.pixelSize: 12 }
+            SLabel { anchors.verticalCenter: parent.verticalCenter; text: parent.parent.label; font.pixelSize: Style.footnote }
             SHint {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: parent.parent.detail
@@ -172,7 +172,9 @@ Item {
                     id: logo
                     anchors { left: parent.left; leftMargin: 26; verticalCenter: parent.verticalCenter }
                     text: ""
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 52
                     color: Colors.primary
                 }
@@ -196,7 +198,7 @@ Item {
                     spacing: 8
                     SSpinner { anchors.verticalCenter: parent.verticalCenter; running: page.loading }
                     SButton { icon: "󰆏"; text: "Copy"; onClicked: Quickshell.execDetached(["wl-copy", page.summary()]) }
-                    SButton { icon: "󰑓"; text: ""; onClicked: page.reload() }
+                    SButton { icon: "󰑓"; text: ""; label: "Reload"; onClicked: page.reload() }
                 }
             }
 

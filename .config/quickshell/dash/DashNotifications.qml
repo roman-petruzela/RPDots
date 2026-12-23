@@ -16,7 +16,7 @@ Column {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.items.length > 0 ? "Notifications  " + root.items.length : "Notifications"
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.body
             font.weight: Font.DemiBold
             color: Colors.onSurface
@@ -32,7 +32,7 @@ Column {
             Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { root.service.clearAll() } }
             Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { root.service.clearAll() } }
             font.underline: activeFocus
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: clearArea.containsMouse ? Colors.primary : Colors.onSurfaceVariant
             MouseArea {
@@ -52,7 +52,7 @@ Column {
         topPadding: 6
         text: root.service && root.service.cfg.dnd ? "Silent mode is on. New notifications wait here."
                                                     : "No new notifications."
-        font.family: Style.font
+        font.family: Style.textFont
         font.pixelSize: Style.caption
         color: Colors.onSurfaceVariant
     }

@@ -86,12 +86,12 @@ Item {
 
     Process {
         id: cavaProc
-        running: root.active && root.playing && root.cavaBars > 0
+        running: root.active && root.cavaBars > 0
         command: [root.bin + "bar-cava-stream.sh", String(root.cavaBars)]
         stdout: SplitParser { onRead: line => root.cava = line }
-        onRunningChanged: if (!running && !root.playing) root.cava = ""
+        onRunningChanged: if (!running) root.cava = ""
     }
-    Timer { interval: 3000; running: root.active && root.playing && root.cavaBars > 0 && !cavaProc.running; repeat: true; onTriggered: cavaProc.running = true }
+    Timer { interval: 3000; running: root.active && root.cavaBars > 0 && !cavaProc.running; repeat: true; onTriggered: cavaProc.running = true }
 
     property var lastCpu: null
     FileView { id: statFile; path: "/proc/stat" }
@@ -133,13 +133,13 @@ Item {
 
     Process {
         id: blProc
-        command: ["brightnessctl", "--class=backlight", "-m"]
+        command: [Quickshell.env("HOME") + "/.local/bin/rp-brightness", "status"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                const p = text.trim().split(",")
-                root.hasBacklight = p.length >= 4
-                if (root.hasBacklight) root.brightness = parseInt(p[3])
+                const v = parseInt(text)
+                root.hasBacklight = !isNaN(v)
+                if (root.hasBacklight) root.brightness = v
             }
         }
     }

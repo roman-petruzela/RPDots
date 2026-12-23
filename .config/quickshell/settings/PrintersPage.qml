@@ -79,7 +79,7 @@ Item {
                 text: "The CUPS service isn't running — printing won't work."
             }
 
-            SHeading { text: "PRINTERS" }
+            SHeading { text: "Printers" }
             SHint {
                 visible: (page.pr?.printers.length ?? 0) === 0
                 leftPadding: 14; bottomPadding: 6
@@ -111,7 +111,7 @@ Item {
                         SButton {
                             anchors.verticalCenter: parent.verticalCenter
                             danger: true
-                            icon: "󰆴"; text: ""
+                            icon: "󰆴"; text: ""; label: "Remove printer"
                             onClicked: page.printer(["remove", printerItem.modelData.name])
                         }
                         SButton {
@@ -141,7 +141,7 @@ Item {
                 }
             }
 
-            SHeading { text: "PRINT QUEUE" }
+            SHeading { text: "Print queue" }
             SHint {
                 visible: (page.pr?.jobs.length ?? 0) === 0
                 leftPadding: 14; bottomPadding: 6
@@ -165,7 +165,7 @@ Item {
                 }
             }
 
-            SHeading { text: "SET UP" }
+            SHeading { text: "Set up" }
             SRow {
                 label: "Add a printer"
                 hint: page.found && page.found.length === 0 ? "Nothing found. Is it on and on the same network?" : "Looks for network and USB printers."

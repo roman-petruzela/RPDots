@@ -148,7 +148,7 @@ Item {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 SSpinner { anchors.verticalCenter: parent.verticalCenter; running: page.loading || page.searching }
-                SButton { icon: "󰑓"; text: ""; onClicked: page.reload() }
+                SButton { icon: "󰑓"; text: ""; label: "Reload"; onClicked: page.reload() }
             }
         }
 
@@ -302,7 +302,7 @@ Item {
                                 id: tagText
                                 anchors.centerIn: parent
                                 text: modelData
-                                font.family: Style.font
+                                font.family: Style.textFont
                                 font.pixelSize: Style.caption
                                 color: modelData === "orphan" ? Colors.tertiary : Colors.accent2
                             }
@@ -326,8 +326,10 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: pkgRow.open ? "󰅃" : "󰅀"
-                        font.family: Style.font
-                        font.pixelSize: 14
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: Style.callout
                         color: Colors.onSurfaceVariant
                     }
                 }
@@ -370,7 +372,7 @@ Item {
                             id: val
                             anchors { left: key.right; right: parent.right }
                             text: parent.modelData.value
-                            font.pixelSize: 12
+                            font.pixelSize: Style.footnote
                             wrapMode: Text.Wrap
                             maximumLineCount: 4
                             elide: Text.ElideRight

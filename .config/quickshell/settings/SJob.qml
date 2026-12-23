@@ -21,7 +21,7 @@ Rectangle {
 
     signal finished(int code)
 
-    color: Qt.alpha(Colors.surfaceContainer, 0.97)
+    color: Style.glass(Colors.surfaceContainer, 0.97)
     topLeftRadius: 16
     topRightRadius: 16
     bottomLeftRadius: 0
@@ -156,7 +156,7 @@ Rectangle {
             width: 16
             horizontalAlignment: Text.AlignHCenter
             text: job.exitCode === 0 ? "󰄬" : "󰅖"
-            font.family: Style.font
+            font.family: Style.iconFont
             font.pixelSize: 16
             color: job.exitCode === 0 ? Colors.accent2 : Colors.errorColor
         }
@@ -178,7 +178,7 @@ Rectangle {
                     + 'echo; read -rsn1 -p "Press any key to close…"'])
             }
             SButton {
-                icon: "󰆏"; text: ""
+                icon: "󰆏"; text: ""; label: "Copy log"
                 flat: true
                 onClicked: {
                     let out = []
@@ -187,12 +187,12 @@ Rectangle {
                 }
             }
             SButton {
-                icon: job.minimized ? "󰅃" : "󰅀"; text: ""
+                icon: job.minimized ? "󰅃" : "󰅀"; text: ""; label: job.minimized ? "Expand" : "Minimize"
                 flat: true
                 onClicked: job.minimized = !job.minimized
             }
             SButton {
-                icon: "󰅖"; text: ""
+                icon: "󰅖"; text: ""; label: "Close"
                 flat: true
                 busy: job.running
                 onClicked: job.open = false

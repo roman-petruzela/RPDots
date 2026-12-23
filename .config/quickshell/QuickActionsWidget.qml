@@ -12,15 +12,17 @@ Item {
     readonly property string bin: Quickshell.env("HOME") + "/.local/bin/"
     property string armed: ""
     property real armedAt: 0
+    signal opened()
 
     readonly property var actions: [
         { id: "lock",   icon: "\u{f033e}", label: "Lock",      confirm: false, cmd: [bin + "rp-lock"] },
         { id: "reboot", icon: "\u{f0709}", label: "Restart",   confirm: true,  cmd: ["systemctl", "reboot"] },
         { id: "power",  icon: "\u{f0425}", label: "Shut down", confirm: true,  cmd: ["systemctl", "poweroff"] },
+        { id: "settings", icon: "\u{f0493}", label: "Settings", confirm: false, cmd: [bin + "rp-shell", "settings", "open"] },
     ]
 
     function press(a) {
-        if (!a.confirm) { Quickshell.execDetached(a.cmd); return }
+        if (!a.confirm) { if (a.id === "settings") opened(); Quickshell.execDetached(a.cmd); return }
         if (armed !== a.id) {
             armed = a.id
             armedAt = Date.now()
@@ -46,7 +48,7 @@ Item {
                 required property var modelData
                 readonly property bool isArmed: root.armed === modelData.id
 
-                width: (root.width - 16) / 3
+                width: (root.width - 24) / 4
                 height: root.height
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -77,7 +79,9 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: btn.isArmed ? "\u{f012c}" : btn.modelData.icon
                         font.pixelSize: 17
-                        font.family: Style.font
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
                         color: btn.isArmed ? Colors.errorColor : Colors.onSurface
                     }
                     Text {
@@ -85,7 +89,7 @@ Item {
                         text: btn.isArmed ? "Confirm" : btn.modelData.label
                         font.pixelSize: Style.caption
                         font.weight: btn.isArmed ? Font.DemiBold : Font.Normal
-                        font.family: Style.font
+                        font.family: Style.textFont
                         color: btn.isArmed ? Colors.errorColor : Colors.onSurfaceVariant
                     }
                 }

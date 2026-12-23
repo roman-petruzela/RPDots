@@ -44,7 +44,7 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.name
-                        font.family: Style.font
+                        font.family: Style.textFont
                         font.pixelSize: 34
                         font.weight: Font.DemiBold
                         color: Colors.primary
@@ -52,14 +52,14 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.name.startsWith("eDP") ? "Laptop display" : (win.modelData.model || "")
-                        font.family: Style.font
+                        font.family: Style.textFont
                         font.pixelSize: Style.body
                         color: Colors.onSurfaceVariant
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.width + " × " + win.modelData.height
-                        font.family: Style.font
+                        font.family: Style.textFont
                         font.pixelSize: Style.caption
                         color: Colors.onSurfaceVariant
                     }

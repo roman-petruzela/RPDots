@@ -82,6 +82,7 @@ PanelWindow {
         height: col.implicitHeight + 28
 
         MouseArea { anchors.fill: parent }
+        Keys.onEscapePressed: root.hide()
 
         Column {
             id: col
@@ -95,9 +96,9 @@ PanelWindow {
             Text {
                 text: root.heading
                 visible: text !== ""
-                font.pixelSize: 12
+                font.pixelSize: Style.footnote
                 font.weight: Font.Medium
-                font.family: Style.font
+                font.family: Style.textFont
                 color: Colors.onSurfaceVariant
                 bottomPadding: 6
             }

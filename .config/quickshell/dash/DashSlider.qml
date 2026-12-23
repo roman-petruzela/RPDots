@@ -7,6 +7,7 @@ Item {
     property string icon: ""
     property int value: 0
     property bool dimmed: false
+    property bool scrolling: false
     property string name: ""
     signal moved(int v)
     signal released(int v)
@@ -51,7 +52,10 @@ Item {
         onPressed: e => { s.dragValue = pick(e.x); throttle.restart() }
         onPositionChanged: e => { s.dragValue = pick(e.x); if (!throttle.running) throttle.restart() }
         onReleased: { throttle.stop(); s.released(s.dragValue) }
-        onWheel: w => s.step(w.angleDelta.y > 0 ? 5 : -5)
+        onWheel: w => {
+            if (s.scrolling) w.accepted = false
+            else s.step(w.angleDelta.y > 0 ? 5 : -5)
+        }
     }
     Timer { id: throttle; interval: 60; onTriggered: s.moved(s.dragValue) }
 
@@ -70,8 +74,8 @@ Item {
         x: s.width - width - 16
         anchors.verticalCenter: parent.verticalCenter
         text: s.shown
-        font.family: Style.font
-        font.pixelSize: 12
+        font.family: Style.textFont
+        font.pixelSize: Style.footnote
         color: Colors.onSurfaceVariant
     }
     Item {

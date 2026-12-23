@@ -2,13 +2,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Controls
 import "Colors.js" as Colors
 import qs
 
 PanelWindow {
     id: root
 
-    readonly property string fontFamily: Style.font
     readonly property int rowH: 34
     readonly property int imageRowH: 62
     readonly property int listH: 12 * rowH
@@ -109,7 +109,7 @@ PanelWindow {
         width: parent.width
         height: field.height + root.listH + 3 * root.pad
         radius: Style.radiusM
-        color: Qt.alpha(Colors.surfaceContainer, 0.9)
+        color: Style.glass(Colors.surfaceContainer, 0.9)
         border.color: Colors.outlineVariant
         border.width: 1
 
@@ -123,7 +123,9 @@ PanelWindow {
                 id: glyph
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                 text: ""
-                font.family: root.fontFamily
+                font.family: Style.iconFont
+                width: 28
+                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 16
                 color: Colors.primary
             }
@@ -135,7 +137,7 @@ PanelWindow {
                     verticalCenter: parent.verticalCenter
                 }
                 focus: root.visible
-                font.family: root.fontFamily
+                font.family: Style.textFont
                 font.pixelSize: 16
                 color: Colors.onSurface
                 selectionColor: Qt.alpha(Colors.primary, 0.4)
@@ -167,9 +169,9 @@ PanelWindow {
 
             Text {
                 id: counter
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 text: root.results.length
-                font.family: root.fontFamily
+                font.family: Style.textFont
                 font.pixelSize: Style.body
                 color: Colors.outline
             }
@@ -184,8 +186,8 @@ PanelWindow {
                 ? "Clipboard history needs cliphist.\nInstall it: sudo pacman -S cliphist"
                 : input.text !== "" ? "Nothing in the history matches."
                 : "The history is empty.\nCopied text and images will show up here."
-            font.family: root.fontFamily
-            font.pixelSize: 14
+            font.family: Style.textFont
+            font.pixelSize: Style.callout
             color: Colors.onSurfaceVariant
         }
 
@@ -199,6 +201,19 @@ PanelWindow {
             boundsBehavior: Flickable.StopAtBounds
             model: root.results
 
+            ScrollBar.vertical: ScrollBar {
+                id: scrollBar
+                visible: list.contentHeight > list.height
+                policy: ScrollBar.AlwaysOn
+                padding: 0
+                contentItem: Rectangle {
+                    implicitWidth: 4
+                    radius: 2
+                    color: scrollBar.pressed ? Colors.primary : Colors.outline
+                }
+                background: Item {}
+            }
+
             delegate: Rectangle {
                 id: row
                 required property var modelData
@@ -206,7 +221,7 @@ PanelWindow {
                 readonly property bool sel: index === root.selected
                 readonly property string thumb: root.thumbDir + "/" + modelData.id + ".img"
 
-                width: list.width
+                width: list.width - (scrollBar.visible ? 10 : 0)
                 height: modelData.image ? root.imageRowH : root.rowH
                 radius: Style.radiusS
                 color: sel ? Colors.primaryContainer : "transparent"
@@ -250,7 +265,7 @@ PanelWindow {
                         : row.modelData.text.replace(/\s+/g, " ").trim()
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    font.family: root.fontFamily
+                    font.family: Style.textFont
                     font.pixelSize: row.modelData.image ? 13 : 15
                     color: row.sel ? Colors.onPrimaryContainer
                         : row.modelData.image ? Colors.onSurfaceVariant : Colors.onSurface

@@ -4,24 +4,21 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import "Colors.js" as Colors
+import "settings"
 import qs
 
 PanelWindow {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string fontFamily: Style.font
-
     property var entries: []
     property string filter: ""
     property bool applying: false
     property bool videoAllowed: true
     property int settledIndex: -1
-    property bool instantMove: false
     property int thumbEpoch: 0
     property string listSig: ""
     property string currentPath: ""
-    property bool zoomDone: false
     property bool wallpaperShown: false
     property bool previewActive: false
     property url previewSource: ""
@@ -44,11 +41,8 @@ PanelWindow {
     function open() {
         applying = false
         filter = ""
-        zoomAnim.stop()
+        wake()
         closeAnim.stop()
-        stage.opacity = 1
-        launch.visible = false
-        launch.opacity = 1
         focusPath(currentPath)
         previewActive = true
         previewTimer.restart()
@@ -74,13 +68,14 @@ PanelWindow {
 
     onVisibleChanged: {
         if (visible) {
-            if (!applying) openAnim.restart()
+            openAnim.restart()
             return
         }
+        applying = false
         openAnim.stop()
         closeAnim.stop()
         settledIndex = -1
-        if (!applying) previewActive = false
+        previewActive = false
     }
 
     NumberAnimation {
@@ -158,6 +153,7 @@ PanelWindow {
 
     function rebuild(focusPath) {
         const q = filter.trim().toLowerCase()
+        rebuilding = true
         shown.clear()
         let focus = 0
         for (const e of entries) {
@@ -165,8 +161,11 @@ PanelWindow {
             if (e.path === focusPath) focus = shown.count
             shown.append(e)
         }
-        view.jump(Math.min(focus, Math.max(shown.count - 1, 0)))
+        view.jump(Math.min(focus, shown.count - 1))
+        rebuilding = false
+        updatePreviewThumb()
         settleTimer.restart()
+        previewTimer.restart()
     }
 
     onFilterChanged: {
@@ -189,11 +188,29 @@ PanelWindow {
         return n ? n.charAt(0).toUpperCase() + n.slice(1) : file
     }
 
+    property bool idle: false
+    property bool rebuilding: false
+    function wake() {
+        idle = false
+        idleTimer.restart()
+    }
+    Timer { id: idleTimer; interval: 2000; running: root.visible; onTriggered: root.idle = true }
+
     function step(delta) {
         if (shown.count === 0) return
-        if (view.wraps) view.moveTo(view.target + delta)
-        else view.moveTo(view.wrapIndex(view.target + delta))
+        wake()
+        view.currentIndex = ((view.currentIndex + delta) % shown.count + shown.count) % shown.count
     }
+
+    function shuffle() {
+        if (shown.count > 1) step(1 + Math.floor(Math.random() * (shown.count - 1)))
+    }
+
+    function entryAt(offset) {
+        if (shown.count === 0 || view.currentIndex < 0) return null
+        return shown.get(((view.currentIndex + offset) % shown.count + shown.count) % shown.count)
+    }
+    function fullSource(e) { return e && !e.video ? "file://" + e.path : "" }
 
     readonly property string shownFile: home + "/.cache/niri-rice/wallpaper-shown"
 
@@ -201,22 +218,18 @@ PanelWindow {
         const e = currentEntry()
         if (!e || applying) return
         applying = true
-        zoomDone = false
         wallpaperShown = false
         markCurrent(e.path)
         Quickshell.execDetached(["env", "AWWW_TRANSITION_TYPE=none", "WALL_TRANSITION_TYPE=none",
                                  root.home + "/.local/bin/apply-wallpaper-theme.sh", e.path])
-        launchImage.source = "file://" + e.thumb
-        launch.visible = true
-        zoomAnim.start()
         revealTimeout.restart()
     }
 
     function maybeReveal() {
-        if (!applying || !zoomDone || !wallpaperShown) return
+        if (!applying || !wallpaperShown) return
         revealTimeout.stop()
         previewActive = false
-        applying = false
+        closeAnim.start()
     }
 
     FileView {
@@ -265,53 +278,25 @@ PanelWindow {
         if (e) previewThumb = "file://" + e.thumb
     }
 
-    Rectangle {
-        anchors.fill: parent
-        opacity: root.fade
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(Colors.background, 0.15) }
-            GradientStop { position: 0.6; color: Qt.alpha(Colors.background, 0.3) }
-            GradientStop { position: 1.0; color: Qt.alpha(Colors.background, 0.75) }
-        }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.close()
-        onWheel: wheel => {
-            wheelAccum += wheel.angleDelta.y + wheel.angleDelta.x
-            while (Math.abs(wheelAccum) >= 120) {
-                root.step(wheelAccum > 0 ? -1 : 1)
-                wheelAccum -= wheelAccum > 0 ? 120 : -120
-            }
-        }
-        property real wheelAccum: 0
-    }
-
     Item {
         id: stage
         anchors.fill: parent
         focus: root.visible
-        opacity: 0
-        scale: 0.97 + 0.03 * root.fade
-
-        readonly property real cardW: Math.min(width * 0.44, 900)
-        readonly property real cardH: cardW * 9 / 16
-        readonly property real cx: width / 2
-        readonly property real cy: height * 0.45
+        opacity: root.fade
 
         Keys.onPressed: event => {
             if (root.applying) { event.accepted = true; return }
+            root.wake()
             const ctrl = event.modifiers & Qt.ControlModifier
             switch (event.key) {
-            case Qt.Key_Left:     root.step(-1); break
-            case Qt.Key_Right:    root.step(1); break
-            case Qt.Key_Up:       root.step(10); break
-            case Qt.Key_Down:     root.step(-10); break
+            case Qt.Key_Left:
+            case Qt.Key_Up:       root.step(-1); break
+            case Qt.Key_Right:
+            case Qt.Key_Down:     root.step(1); break
             case Qt.Key_PageUp:   root.step(-5); break
             case Qt.Key_PageDown: root.step(5); break
-            case Qt.Key_Home:     view.goTo(0); break
-            case Qt.Key_End:      view.goTo(Math.max(shown.count - 1, 0)); break
+            case Qt.Key_Home:     view.currentIndex = 0; break
+            case Qt.Key_End:      view.currentIndex = shown.count - 1; break
             case Qt.Key_Return:
             case Qt.Key_Enter:    root.apply(); break
             case Qt.Key_Escape:
@@ -322,211 +307,290 @@ PanelWindow {
                 root.filter = ctrl ? "" : root.filter.slice(0, -1)
                 break
             default:
-                if (ctrl && event.key === Qt.Key_R) {
-                    if (shown.count > 1)
-                        root.step(1 + Math.floor(Math.random() * (shown.count - 1)))
-                } else if (!ctrl && event.text.length === 1 && event.text >= " ") {
-                    root.filter += event.text
-                } else {
-                    return
-                }
+                if (ctrl && event.key === Qt.Key_R) root.shuffle()
+                else if (!ctrl && event.text.length === 1 && event.text >= " ") root.filter += event.text
+                else return
             }
             event.accepted = true
         }
 
+        Rectangle { anchors.fill: parent; color: Colors.background }
+
+        // The thumbnail shows at once; the full image covers it as soon as it is decoded.
+        Image {
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            source: root.visible && root.currentEntry() ? "file://" + root.currentEntry().thumb : ""
+        }
+        Image {
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            sourceSize: Qt.size(stage.width, stage.height)
+            visible: status === Image.Ready
+            source: root.visible ? root.fullSource(root.currentEntry()) : ""
+        }
+        Repeater {
+            model: [-2, -1, 1, 2]
+            Image {
+                required property int modelData
+                visible: false
+                asynchronous: true
+                fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(stage.width, stage.height)
+                source: root.visible && !root.rebuilding ? root.fullSource(root.entryAt(modelData)) : ""
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: root.visible && root.videoAllowed && !root.applying
+                && root.settledIndex === view.currentIndex && (root.currentEntry()?.video ?? false)
+            source: "WallpaperVideoPreview.qml"
+            onLoaded: item.path = root.currentEntry().path
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onPositionChanged: root.wake()
+            property real wheelAccum: 0
+            onWheel: wheel => {
+                wheelAccum += wheel.angleDelta.y + wheel.angleDelta.x
+                while (Math.abs(wheelAccum) >= 120) {
+                    root.step(wheelAccum > 0 ? -1 : 1)
+                    wheelAccum -= wheelAccum > 0 ? 120 : -120
+                }
+            }
+        }
+
         Item {
-            id: view
+            id: chrome
+            anchors.fill: parent
+            opacity: root.applying ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: Style.fast } }
 
-            x: 0
-            width: parent.width
-            y: stage.cy - height / 2
-            height: stage.cardH * 1.25
-            opacity: root.fade
-
-            property int currentIndex: 0
-            property real target: 0
-            property real pos: 0
-            property bool dragging: false
-            readonly property int count: shown.count
-            readonly property bool wraps: count > 7
-            readonly property real mid: height / 2
-            readonly property real knee: stage.cardW * 0.62
-            readonly property real side: stage.cardW * 0.21
-
-            Behavior on pos {
-                enabled: !root.instantMove && !view.dragging
-                NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic }
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: parent.height * 0.4
+                opacity: root.idle ? 0.5 : 1
+                Behavior on opacity { NumberAnimation { duration: Style.slow } }
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: Qt.alpha(Colors.background, 0.85) }
+                }
             }
 
-            onCurrentIndexChanged: {
-                settleTimer.restart()
-                previewTimer.restart()
-                root.updatePreviewThumb()
+            Column {
+                anchors { left: parent.left; leftMargin: 56; right: tools.left; rightMargin: 24; bottom: view.top; bottomMargin: 8 }
+                spacing: 2
+                visible: shown.count > 0
+
+                Text {
+                    text: [(root.currentEntry()?.video ?? false) ? "Video" : "Image",
+                           (root.currentEntry()?.current ?? false) ? "in use" : ""].filter(Boolean).join(" · ")
+                    font.family: Style.textFont
+                    font.pixelSize: Style.callout
+                    font.weight: Font.DemiBold
+                    color: Colors.primary
+                }
+                Text {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: root.currentEntry()?.name ?? ""
+                    font.family: Style.textFont
+                    font.pixelSize: 40
+                    font.weight: Font.Bold
+                    color: Colors.onSurface
+                }
             }
 
-            function wrapIndex(i) {
-                return count > 0 ? ((Math.round(i) % count) + count) % count : 0
-            }
+            Column {
+                id: tools
+                anchors { right: parent.right; rightMargin: 56; bottom: view.top; bottomMargin: 12 }
+                spacing: 8
 
-            function moveTo(t) {
-                target = t
-                pos = t
-                currentIndex = wrapIndex(t)
-            }
+                Rectangle {
+                    width: buttons.width
+                    height: 34
+                    radius: Style.radiusS
+                    color: Style.glass(Colors.surfaceContainer, 0.85)
+                    border.width: 1
+                    border.color: Qt.alpha(Colors.primary, 0.45)
 
-            function jump(i) {
-                root.instantMove = true
-                moveTo(i)
-                root.instantMove = false
-            }
-
-            function goTo(i) {
-                if (!wraps) { moveTo(i); return }
-                let d = ((i - currentIndex) % count + count) % count
-                if (d > count / 2) d -= count
-                moveTo(target + d)
-            }
-
-            DragHandler {
-                target: null
-                yAxis.enabled: false
-                property real startPos: 0
-                onActiveChanged: {
-                    if (active) {
-                        startPos = view.pos
-                        view.dragging = true
-                        return
+                    Text {
+                        id: searchGlyph
+                        x: 8
+                        width: 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "\u{f0349}"
+                        font.family: Style.iconFont
+                        font.pixelSize: Style.callout
+                        color: Colors.primary
                     }
-                    view.dragging = false
-                    const p = Math.round(view.pos)
-                    view.moveTo(view.wraps ? p : Math.max(0, Math.min(view.count - 1, p)))
+                    Text {
+                        anchors { left: searchGlyph.right; leftMargin: 8; right: counter.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        elide: Text.ElideLeft
+                        text: root.filter !== "" ? root.filter + "▏" : "Type to search"
+                        font.family: Style.textFont
+                        font.pixelSize: Style.footnote
+                        color: root.filter !== "" ? Colors.onSurface : Colors.onSurfaceVariant
+                    }
+                    Text {
+                        id: counter
+                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        text: shown.count > 0 ? (view.currentIndex + 1) + " / " + shown.count : "0"
+                        font.family: Style.textFont
+                        font.pixelSize: Style.footnote
+                        color: Colors.onSurfaceVariant
+                    }
                 }
-                onActiveTranslationChanged: {
-                    if (!active || root.applying) return
-                    let p = startPos - activeTranslation.x / view.knee
-                    if (!view.wraps) p = Math.max(-0.35, Math.min(view.count - 0.65, p))
-                    view.pos = p
-                    view.currentIndex = view.wrapIndex(p)
+
+                Row {
+                    id: buttons
+                    spacing: 8
+                    SButton { glass: true; icon: "\u{f049d}"; text: "Shuffle"; onClicked: root.shuffle() }
+                    SButton { glass: true; icon: "\u{f0156}"; text: "Cancel"; onClicked: root.close() }
+                    SButton { icon: "\u{f012c}"; text: "Apply"; prominent: true; onClicked: root.apply() }
                 }
             }
 
-            Repeater {
+            PathView {
+                id: view
+
+                readonly property int tileW: 190
+                readonly property int tileH: 128
+                readonly property int slant: 34
+                readonly property int slots: Math.ceil(width / tileW / 2) * 2 + 1
+                readonly property int used: Math.max(1, Math.min(shown.count, slots))
+
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 24 }
+                height: tileH * 1.3
+                opacity: root.idle ? 0.4 : 1
+                Behavior on opacity { NumberAnimation { duration: Style.slow } }
+
                 model: shown
+                pathItemCount: used
+                cacheItemCount: 4
+                snapMode: PathView.SnapToItem
+                highlightRangeMode: PathView.StrictlyEnforceRange
+                preferredHighlightBegin: 0.5
+                preferredHighlightEnd: 0.5
+                highlightMoveDuration: Style.normal
+                dragMargin: tileH / 2
+
+                path: Path {
+                    startX: (view.width - view.used * view.tileW) / 2
+                    startY: view.height / 2
+                    PathLine {
+                        x: (view.width + view.used * view.tileW) / 2
+                        y: view.height / 2
+                    }
+                }
+
+                function jump(i) {
+                    if (i < 0) return
+                    positionViewAtIndex(i, PathView.Center)
+                    currentIndex = i
+                }
+
+                onWidthChanged: jump(currentIndex)
+                onMovingChanged: root.wake()
+                onCurrentIndexChanged: {
+                    settleTimer.restart()
+                    previewTimer.restart()
+                    root.updatePreviewThumb()
+                }
 
                 delegate: Item {
                     id: card
 
                     required property int index
-                    required property string path
                     required property string thumb
                     required property string name
                     required property bool video
 
-                    readonly property real off: {
-                        let o = index - view.pos
-                        if (view.wraps) {
-                            const n = view.count
-                            o = ((o % n) + n) % n
-                            if (o > n / 2) o -= n
-                        }
-                        return o
-                    }
-                    readonly property real a: Math.abs(off)
-                    readonly property real sgn: off < 0 ? -1 : 1
-                    readonly property real inner: Math.min(a, 1)
-                    readonly property real outer: Math.min(Math.max(a - 1, 0), 1)
-                    readonly property bool focused: index === view.currentIndex
-                    readonly property bool near: a < 5.5
+                    readonly property bool focused: PathView.isCurrentItem
                     readonly property url thumbUrl: "file://" + thumb
+                    readonly property real k: view.slant / view.tileH
 
-                    visible: a < 4.5
-                    width: stage.cardW
-                    height: stage.cardH
-                    x: stage.cx - width / 2 + sgn * (inner * view.knee + Math.max(a - 1, 0) * view.side)
-                    y: view.mid - height / 2
-                    z: 100 - a * 10
-                    scale: 1 - 0.28 * inner - 0.12 * outer
-                    opacity: Math.min(1, 4.5 - a)
-
-                    transform: Rotation {
-                        origin.x: card.width / 2
-                        origin.y: card.height / 2
-                        axis { x: 0; y: 1; z: 0 }
-                        angle: -card.sgn * (56 * card.inner + 8 * card.outer)
-                    }
+                    width: view.tileW
+                    height: view.tileH
+                    z: focused ? 2 : 1
+                    scale: focused ? 1.24 : 1
+                    Behavior on scale { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
 
                     ClippingRectangle {
                         id: face
-                        anchors.fill: parent
-                        radius: Style.radiusM
+                        width: parent.width
+                        height: parent.height
                         color: Colors.surfaceContainer
-
-                        Text {
-                            anchors.centerIn: parent
-                            width: parent.width - 48
-                            visible: img.status !== Image.Ready
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.Wrap
-                            text: card.name + "\n\nPreparing preview"
-                            font.family: root.fontFamily
-                            font.pixelSize: 15
-                            color: Colors.onSurfaceVariant
+                        border.width: card.focused ? 3 : 1
+                        border.color: card.focused ? Colors.primary : Qt.alpha(Colors.background, 0.9)
+                        contentUnderBorder: true
+                        layer.enabled: true
+                        layer.smooth: true
+                        layer.samples: 4
+                        transform: Matrix4x4 {
+                            matrix: Qt.matrix4x4(1, -card.k, 0, card.k * card.height / 2,
+                                                 0, 1, 0, 0,
+                                                 0, 0, 1, 0,
+                                                 0, 0, 0, 1)
                         }
 
-                        Image {
-                            id: img
-                            anchors.fill: parent
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize: Qt.size(960, 540)
-                            source: card.near ? card.thumbUrl : ""
+                        Item {
+                            width: card.width + view.slant + 4
+                            height: card.height
+                            x: -view.slant / 2 - 2
+                            transform: Matrix4x4 {
+                                matrix: Qt.matrix4x4(1, card.k, 0, -card.k * card.height / 2,
+                                                     0, 1, 0, 0,
+                                                     0, 0, 1, 0,
+                                                     0, 0, 0, 1)
+                            }
 
-                            Connections {
-                                target: root
-                                function onThumbEpochChanged() {
-                                    if (img.status === Image.Error) {
-                                        img.source = ""
-                                        img.source = card.thumbUrl
+                            Text {
+                                anchors.centerIn: parent
+                                width: card.width - 24
+                                visible: img.status !== Image.Ready
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: card.name
+                                font.family: Style.textFont
+                                font.pixelSize: Style.body
+                                color: Colors.onSurfaceVariant
+                            }
+
+                            Image {
+                                id: img
+                                anchors.fill: parent
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                sourceSize: Qt.size(448, 252)
+                                source: card.thumbUrl
+
+                                Connections {
+                                    target: root
+                                    function onThumbEpochChanged() {
+                                        if (img.status === Image.Error) {
+                                            img.source = ""
+                                            img.source = card.thumbUrl
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        Loader {
-                            anchors.fill: parent
-                            active: card.video && card.focused && card.a < 0.01 && root.visible
-                                && root.videoAllowed && !root.applying
-                                && root.settledIndex === card.index
-                            source: "WallpaperVideoPreview.qml"
-                            onLoaded: item.path = card.path
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: "black"
-                            opacity: 0.45 * card.inner + 0.3 * card.outer
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: face.radius
-                        color: "transparent"
-                        border.width: card.focused ? 2 : 1
-                        border.color: card.focused ? Colors.primary : Qt.alpha(Colors.onSurface, 0.14)
-                    }
-
-                    Rectangle {
-                        visible: card.video
-                        anchors { left: parent.left; bottom: parent.bottom; margins: 12 }
-                        width: 30; height: 30; radius: 15
-                        color: Qt.alpha(Colors.background, 0.7)
-                        Text {
-                            anchors.centerIn: parent
-                            anchors.horizontalCenterOffset: 1
-                            text: "▶"
-                            font.pixelSize: 12
-                            color: Colors.onSurface
+                            Text {
+                                visible: card.video
+                                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
+                                text: "\u{f040a}"
+                                font.family: Style.iconFont
+                                font.pixelSize: 18
+                                style: Text.Outline
+                                styleColor: Colors.background
+                                color: Colors.onSurface
+                            }
                         }
                     }
 
@@ -534,69 +598,11 @@ PanelWindow {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (card.focused && card.a < 0.5) root.apply()
-                            else view.moveTo(Math.round(view.pos + card.off))
+                            root.wake()
+                            if (card.focused) root.apply()
+                            else view.currentIndex = card.index
                         }
                     }
-                }
-            }
-        }
-
-        Column {
-            id: caption
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: stage.cy + stage.cardH / 2 + 34
-            width: stage.cardW
-            spacing: 10
-            visible: shown.count > 0
-            opacity: root.fade
-
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: root.currentEntry()?.name ?? ""
-                font.family: root.fontFamily
-                font.pixelSize: 22
-                font.weight: Font.Medium
-                color: Colors.onSurface
-            }
-
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 14
-
-                Rectangle {
-                    visible: root.currentEntry()?.current ?? false
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: currentLabel.implicitWidth + 16
-                    height: currentLabel.implicitHeight + 6
-                    radius: height / 2
-                    color: Colors.primaryContainer
-                    Text {
-                        id: currentLabel
-                        anchors.centerIn: parent
-                        text: "Current"
-                        font.family: root.fontFamily
-                        font.pixelSize: 12
-                        color: Colors.onPrimaryContainer
-                    }
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (root.currentEntry()?.video ?? false) ? "Video" : "Image"
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.body
-                    color: Colors.onSurfaceVariant
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (view.currentIndex + 1) + " / " + shown.count
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.body
-                    color: Colors.onSurfaceVariant
                 }
             }
         }
@@ -606,96 +612,12 @@ PanelWindow {
             visible: shown.count === 0 && !lister.running
             horizontalAlignment: Text.AlignHCenter
             text: root.filter !== ""
-                ? "No wallpaper matches “" + root.filter + "”.\nBackspace edits the filter, Esc clears it."
+                ? "No wallpaper matches “" + root.filter + "”.\nBackspace edits the search, Esc clears it."
                 : "No wallpapers found.\nAdd images or videos to ~/Pictures/Wallpapers."
-            font.family: root.fontFamily
+            font.family: Style.textFont
             font.pixelSize: 16
             lineHeight: 1.3
             color: Colors.onSurface
-        }
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 36
-            opacity: root.fade
-            spacing: 28
-
-            Text {
-                visible: root.filter !== ""
-                text: "Filter  " + root.filter + "▏"
-                font.family: root.fontFamily
-                font.pixelSize: 14
-                color: Colors.primary
-            }
-
-            Repeater {
-                model: root.filter !== ""
-                    ? [["Esc", "clear filter"]]
-                    : [["← →", "browse"], ["↑ ↓", "jump 10"], ["Enter", "apply"], ["Ctrl R", "surprise me"],
-                       ["Type", "to filter"], ["Esc", "close"]]
-
-                Row {
-                    required property var modelData
-                    spacing: 7
-                    Text {
-                        text: modelData[0]
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.body
-                        font.weight: Font.Medium
-                        color: Colors.onSurface
-                    }
-                    Text {
-                        text: modelData[1]
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.body
-                        color: Colors.onSurfaceVariant
-                    }
-                }
-            }
-        }
-    }
-
-    ClippingRectangle {
-        id: launch
-        visible: false
-        radius: Style.radiusM
-        color: "transparent"
-        x: stage.cx - stage.cardW / 2
-        y: stage.cy - stage.cardH / 2
-        width: stage.cardW
-        height: stage.cardH
-
-        Image {
-            id: launchImage
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            cache: false
-        }
-    }
-
-    SequentialAnimation {
-        id: zoomAnim
-        ParallelAnimation {
-            NumberAnimation { target: stage; property: "opacity"; to: 0; duration: Style.ms(140) }
-            NumberAnimation { target: launch; property: "x"; from: stage.cx - stage.cardW / 2; to: 0; duration: Style.ms(260); easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "y"; from: stage.cy - stage.cardH / 2; to: 0; duration: Style.ms(260); easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "width"; from: stage.cardW; to: root.width; duration: Style.ms(260); easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "height"; from: stage.cardH; to: root.height; duration: Style.ms(260); easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "radius"; from: 14; to: 0; duration: Style.ms(260) }
-        }
-        ParallelAnimation {
-            NumberAnimation { target: launch; property: "opacity"; from: 1; to: 0; duration: Style.ms(180); easing.type: Easing.InQuad }
-            NumberAnimation { target: root; property: "fade"; to: 0; duration: Style.ms(180); easing.type: Easing.InQuad }
-        }
-        ScriptAction {
-            script: {
-                root.visible = false
-                launch.visible = false
-                launch.opacity = 1
-                root.zoomDone = true
-                root.maybeReveal()
-            }
         }
     }
 }

@@ -7,8 +7,6 @@ import qs
 PanelWindow {
     id: root
 
-    readonly property string fontFamily: Style.font
-
     readonly property var actions: [
         { key: "L", label: "Lock",      glyph: "", cmd: [Quickshell.env("HOME") + "/.local/bin/rp-lock"] },
         { key: "S", label: "Suspend",   glyph: "", cmd: ["systemctl", "suspend"] },
@@ -118,20 +116,18 @@ PanelWindow {
 
                             width: 148
                             height: 164
-                            radius: 24
-                            color: sel
-                                ? Qt.alpha(Colors.surfaceContainerHighest, 0.92)
-                                : Qt.alpha(Colors.surfaceContainer, 0.62)
-                            border.width: sel ? 2 : 1
-                            border.color: sel ? Colors.primary : Qt.alpha(Colors.onSurface, 0.1)
+                            radius: Style.radiusXL
+                            color: sel ? Colors.primaryContainer : Colors.surfaceContainerHigh
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: 38
                                 text: tile.modelData.glyph
-                                font.family: root.fontFamily
+                                font.family: Style.iconFont
+                                width: Math.round(font.pixelSize * 1.3)
+                                horizontalAlignment: Text.AlignHCenter
                                 font.pixelSize: 44
-                                color: tile.sel ? Colors.primary : Colors.onSurface
+                                color: tile.sel ? Colors.onPrimaryContainer : Colors.onSurface
                             }
 
                             Text {
@@ -139,18 +135,18 @@ PanelWindow {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 26
                                 text: tile.modelData.label
-                                font.family: root.fontFamily
+                                font.family: Style.textFont
                                 font.pixelSize: 15
                                 font.weight: Font.Medium
-                                color: Colors.onSurface
+                                color: tile.sel ? Colors.onPrimaryContainer : Colors.onSurface
                             }
 
                             Text {
                                 anchors { top: parent.top; right: parent.right; margins: 12 }
                                 text: tile.modelData.key
-                                font.family: root.fontFamily
-                                font.pixelSize: 12
-                                color: Qt.alpha(Colors.onSurfaceVariant, 0.7)
+                                font.family: Style.textFont
+                                font.pixelSize: Style.footnote
+                                color: tile.sel ? Colors.onPrimaryContainer : Colors.onSurfaceVariant
                             }
 
                             HoverSelect {
@@ -174,14 +170,14 @@ PanelWindow {
                             spacing: 7
                             Text {
                                 text: modelData[0]
-                                font.family: root.fontFamily
+                                font.family: Style.textFont
                                 font.pixelSize: Style.body
                                 font.weight: Font.Medium
                                 color: Colors.onSurface
                             }
                             Text {
                                 text: modelData[1]
-                                font.family: root.fontFamily
+                                font.family: Style.textFont
                                 font.pixelSize: Style.body
                                 color: Colors.onSurfaceVariant
                             }

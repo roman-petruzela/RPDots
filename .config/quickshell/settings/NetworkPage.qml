@@ -207,7 +207,7 @@ Item {
                     text: page.info?.airplane ? "󰀝"
                         : !page.primary ? "󰤮"
                         : page.primary.type === "wifi" ? "󰤨" : "󰈀"
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     font.pixelSize: 32
                     color: page.primary ? Colors.accent2 : Colors.onSurfaceVariant
                 }
@@ -307,7 +307,7 @@ Item {
                 }
             }
 
-            SHeading { text: "WI-FI" }
+            SHeading { text: "Wi-Fi" }
             SRow {
                 label: "Wi-Fi"
                 hint: !page.wifi ? "Scanning…"
@@ -317,7 +317,7 @@ Item {
                     SButton {
                         visible: page.wifi?.wifiEnabled ?? false
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "󰑓"; text: ""
+                        icon: "󰑓"; text: ""; label: "Rescan"
                         onClicked: page.net(["rescan"])
                     }
                     SSpinner { anchors.verticalCenter: parent.verticalCenter; running: !page.wifi }
@@ -358,7 +358,7 @@ Item {
                             width: 20
                             horizontalAlignment: Text.AlignHCenter
                             text: page.signalIcon(nw.modelData.signal)
-                            font.family: Style.font
+                            font.family: Style.iconFont
                             font.pixelSize: 16
                             color: nw.modelData.active ? Colors.accent2 : Colors.onSurfaceVariant
                         }
@@ -382,8 +382,9 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 14
                                 text: nw.modelData.secured ? "󰌾" : ""
-                                font.family: Style.font
-                                font.pixelSize: 12
+                                font.family: Style.iconFont
+                                horizontalAlignment: Text.AlignHCenter
+                                font.pixelSize: Style.footnote
                                 color: Colors.onSurfaceVariant
                             }
                             SButton {
@@ -455,7 +456,7 @@ Item {
                 }
             }
 
-            SHeading { text: "SAVED CONNECTIONS" }
+            SHeading { text: "Saved connections" }
             Repeater {
                 model: page.info?.connections ?? []
                 Column {
@@ -478,18 +479,18 @@ Item {
                             SButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: /ethernet|wireless/.test(saved.modelData.type)
-                                icon: "󰏫"; text: ""
+                                icon: "󰏫"; text: ""; label: "Edit connection"
                                 onClicked: page.editing = page.editing === saved.modelData.uuid ? "" : saved.modelData.uuid
                             }
                             SButton {
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: saved.modelData.active ? "󰅖" : "󰌘"; text: ""
+                                icon: saved.modelData.active ? "󰅖" : "󰌘"; text: ""; label: saved.modelData.active ? "Disconnect" : "Connect"
                                 onClicked: page.net([saved.modelData.active ? "down" : "up", saved.modelData.uuid])
                             }
                             SButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 danger: true
-                                icon: "󰆴"; text: ""
+                                icon: "󰆴"; text: ""; label: "Forget"
                                 onClicked: page.net(["forget", saved.modelData.uuid])
                             }
                         }
@@ -507,7 +508,7 @@ Item {
                 }
             }
 
-            SHeading { text: "INTERFACES" }
+            SHeading { text: "Interfaces" }
             Flow {
                 width: parent.width
                 spacing: 12

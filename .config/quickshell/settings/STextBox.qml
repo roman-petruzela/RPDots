@@ -29,8 +29,10 @@ Rectangle {
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         text: tb.icon
-        font.family: Style.font
-        font.pixelSize: 14
+        font.family: Style.iconFont
+        width: Math.round(font.pixelSize * 1.3)
+        horizontalAlignment: Text.AlignHCenter
+        font.pixelSize: Style.callout
         color: Colors.onSurfaceVariant
     }
 
@@ -43,8 +45,8 @@ Rectangle {
         }
         text: tb.value
         echoMode: tb.password ? TextInput.Password : TextInput.Normal
-        font.family: Style.font
-        font.pixelSize: 12
+        font.family: Style.textFont
+        font.pixelSize: Style.footnote
         color: Colors.onSurface
         selectionColor: Qt.alpha(Colors.primary, 0.4)
         clip: true

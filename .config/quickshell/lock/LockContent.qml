@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import QtQuick.Effects
 import "../Colors.js" as Colors
@@ -221,8 +222,7 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"])
-                            content.host.refreshLayout()
+                            switchLayout.running = true
                         }
                     }
                 }
@@ -239,6 +239,12 @@ Item {
                 font.pixelSize: 14
                 color: Colors.errorColor
             }
+        }
+
+        Process {
+            id: switchLayout
+            command: ["niri", "msg", "action", "switch-layout", "next"]
+            onExited: content.host.refreshLayout()
         }
 
         Row {
@@ -270,12 +276,16 @@ Item {
                         anchors.centerIn: parent
                         spacing: 10
                         Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 20
+                            horizontalAlignment: Text.AlignHCenter
                             text: pill.modelData[0]
                             font.family: content.fontFamily
                             font.pixelSize: 16
                             color: hover.containsMouse ? Colors.primary : Colors.onSurface
                         }
                         Text {
+                            anchors.verticalCenter: parent.verticalCenter
                             text: pill.modelData[1]
                             font.family: content.fontFamily
                             font.pixelSize: 14

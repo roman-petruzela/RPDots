@@ -48,7 +48,9 @@ Item {
                     id: snapIcon
                     anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
                     text: "󰁯"
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 32
                     color: page.b?.snapper ? Colors.accent2 : Colors.onSurfaceVariant
                 }
@@ -67,24 +69,24 @@ Item {
                 }
             }
 
-            SHeading { text: "AUTOMATIC" }
+            SHeading { text: "Automatic" }
             SRow {
                 label: "Timeline snapshots"
                 hint: "Hourly snapshots, thinned out over time (snapper-timeline.timer)."
-                SLabel { text: page.b?.timeline ? "On" : "Off"; color: page.b?.timeline ? Colors.accent2 : Colors.outline; font.pixelSize: 12 }
+                SLabel { text: page.b?.timeline ? "On" : "Off"; color: page.b?.timeline ? Colors.accent2 : Colors.outline; font.pixelSize: Style.footnote }
             }
             SRow {
                 label: "Before and after every update"
                 hint: "snap-pac takes a pre/post pair around each pacman transaction."
-                SLabel { text: page.b?.snapPac ? "On" : "Not installed"; color: page.b?.snapPac ? Colors.accent2 : Colors.outline; font.pixelSize: 12 }
+                SLabel { text: page.b?.snapPac ? "On" : "Not installed"; color: page.b?.snapPac ? Colors.accent2 : Colors.outline; font.pixelSize: Style.footnote }
             }
             SRow {
                 label: "Cleanup"
                 hint: "Old snapshots are removed by snapper-cleanup.timer."
-                SLabel { text: page.b?.cleanup ? "On" : "Off"; color: page.b?.cleanup ? Colors.accent2 : Colors.outline; font.pixelSize: 12 }
+                SLabel { text: page.b?.cleanup ? "On" : "Off"; color: page.b?.cleanup ? Colors.accent2 : Colors.outline; font.pixelSize: Style.footnote }
             }
 
-            SHeading { text: "MANUAL" }
+            SHeading { text: "Manual" }
             SRow {
                 label: "Configuration"
                 SSegmented {
@@ -127,7 +129,7 @@ Item {
                 hint: "Roll back or compare with snapper, or boot an older snapshot from the boot menu. Deliberately not a button."
             }
 
-            SHeading { text: "THIS WINDOW'S SETTINGS" }
+            SHeading { text: "This window's settings" }
             SRow {
                 label: "Export"
                 hint: "settings.json, displays.json and modules.conf into ~/rprice-settings-DATE.tar.gz."

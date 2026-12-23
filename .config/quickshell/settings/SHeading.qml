@@ -3,11 +3,10 @@ import "../Colors.js" as Colors
 import qs
 
 Text {
-    font.family: Style.font
-    font.pixelSize: Style.caption
+    font.family: Style.textFont
+    font.pixelSize: Style.footnote
     font.weight: Font.DemiBold
-    font.letterSpacing: 1.2
-    color: Colors.accent2
+    color: Colors.onSurfaceVariant
     topPadding: 18
     bottomPadding: 6
     leftPadding: 14

@@ -87,7 +87,7 @@ Item {
             width: 20
             horizontalAlignment: Text.AlignHCenter
             text: page.deviceIcon(dr.dev.description)
-            font.family: Style.font
+            font.family: Style.iconFont
             font.pixelSize: 16
             color: dr.dev.default ? Colors.accent2 : Colors.onSurfaceVariant
         }
@@ -110,7 +110,7 @@ Item {
                     id: vText
                     anchors.centerIn: parent
                     text: "virtual"
-                    font.family: Style.font
+                    font.family: Style.textFont
                     font.pixelSize: Style.caption
                     color: Colors.tertiary
                 }
@@ -118,7 +118,8 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: dr.dev.default ? "󰄬" : ""
-                font.family: Style.font
+                font.family: Style.iconFont
+                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 16
                 color: Colors.accent2
                 width: 16
@@ -162,7 +163,9 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: page.st?.muted ? "󰝟" : (page.st?.volume ?? 0) > 50 ? "󰕾" : "󰖀"
-                        font.family: Style.font
+                        font.family: Style.iconFont
+                        width: Math.round(font.pixelSize * 1.3)
+                        horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: 22
                         color: page.st?.muted ? Colors.errorColor : Colors.primary
                     }
@@ -192,7 +195,7 @@ Item {
                 text: "Volume is the same on every output, so switching never jumps. Apps below can be set on their own."
             }
 
-            SHeading { text: "OUTPUT" }
+            SHeading { text: "Output" }
             Repeater {
                 model: page.outputs
                 DeviceRow { required property var modelData; dev: modelData }
@@ -209,7 +212,7 @@ Item {
                 }
             }
 
-            SHeading { text: "INPUT" }
+            SHeading { text: "Input" }
             Repeater {
                 model: page.inputs
                 DeviceRow { required property var modelData; dev: modelData; isInput: true }
@@ -237,7 +240,7 @@ Item {
                 }
             }
 
-            SHeading { text: "APPLICATIONS" }
+            SHeading { text: "Applications" }
             SHint {
                 visible: (page.st?.streams.length ?? 0) === 0
                 leftPadding: 14; bottomPadding: 6
@@ -301,7 +304,7 @@ Item {
 
             SHeading {
                 visible: (page.st?.recording.length ?? 0) > 0
-                text: "USING THE MICROPHONE"
+                text: "Using the microphone"
             }
             Repeater {
                 model: page.st?.recording ?? []
@@ -319,7 +322,7 @@ Item {
                 }
             }
 
-            SHeading { text: "DEVICES" }
+            SHeading { text: "Devices" }
             SHint {
                 width: parent.width
                 leftPadding: 14; rightPadding: 14; bottomPadding: 6
@@ -340,7 +343,7 @@ Item {
                 }
             }
 
-            SHeading { text: "ADVANCED" }
+            SHeading { text: "Advanced" }
             SRow {
                 label: "Apps that keep their own output"
                 hint: "They don't follow when you switch outputs (OBS, Easy Effects…). Comma-separated."

@@ -50,8 +50,8 @@ Rectangle {
                     id: segText
                     anchors.centerIn: parent
                     text: seg.labels[index] ?? String(modelData)
-                    font.family: Style.font
-                    font.pixelSize: 12
+                    font.family: Style.textFont
+                    font.pixelSize: Style.footnote
                     color: sel ? Colors.onPrimary : Colors.onSurfaceVariant
                 }
                 MouseArea {

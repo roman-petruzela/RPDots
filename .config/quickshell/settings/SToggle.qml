@@ -5,10 +5,11 @@ import qs
 Rectangle {
     id: tg
     property bool checked
+    property string label: parent?.parent?.label ?? ""
     signal toggled(bool value)
     activeFocusOnTab: true
     Accessible.role: Accessible.CheckBox
-    Accessible.name: "Toggle"
+    Accessible.name: label || "Toggle"
     Accessible.onPressAction: toggled(!checked)
     Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { toggled(!checked) } }
     Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { toggled(!checked) } }

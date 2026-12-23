@@ -21,7 +21,7 @@ BarPopup {
     Text {
         text: tip.text
         font.family: Style.monoFont
-        font.pixelSize: 12
+        font.pixelSize: Style.footnote
         color: Colors.onSurface
         lineHeight: 1.1
     }

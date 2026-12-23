@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import QtQuick
@@ -9,7 +10,6 @@ BarPopup {
     id: pop
     required property var hidden
     required property var trayMenu
-    readonly property string fontFamily: Style.font
     padding: 8
     alignRight: true
     grabFocus: true
@@ -32,7 +32,7 @@ BarPopup {
                 visible: !pop.hidden.includes(modelData.id)
                 width: 32; height: 32
                 radius: Style.radiusS
-                color: area.containsMouse ? Qt.alpha(Colors.primary, 0.18) : "transparent"
+                color: area.containsMouse ? Colors.surfaceContainerHighest : "transparent"
                 Behavior on color { ColorAnimation { duration: Style.fast } }
 
                 Item {
@@ -64,7 +64,7 @@ BarPopup {
                         Text {
                             anchors.centerIn: parent
                             text: ti.title.charAt(0).toUpperCase()
-                            font.family: pop.fontFamily
+                            font.family: Style.textFont
                             font.pixelSize: Style.caption
                             font.weight: Font.Bold
                             color: Colors.primary

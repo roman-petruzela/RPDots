@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
@@ -111,58 +112,71 @@ Item {
     Column {
         id: col
         width: parent.width
-        spacing: 6
-
-        StatBar {
-            width: parent.width
-            label: "CPU"
-            detail: cpuDetail
-            value: cpuUsage
-            barColor: cpuUsage > 80 ? Colors.errorColor : Colors.primary
-        }
-        StatBar {
-            width: parent.width
-            label: "RAM"
-            detail: ramDetail
-            value: ramUsage
-            barColor: ramUsage > 85 ? Colors.errorColor : Colors.secondary
-        }
-        StatBar {
-            width: parent.width
-            label: "Disk"
-            detail: diskDetail
-            value: diskUsage
-            barColor: diskUsage > 90 ? Colors.errorColor : Colors.tertiary
-        }
-        StatBar {
-            visible: hasBattery
-            width: parent.width
-            label: charging ? "Bat 󰂄" : "Battery"
-            detail: batteryDetail
-            value: batteryLevel
-            barColor: batteryLevel <= 15 ? Colors.errorColor
-                    : batteryLevel <= 30 ? "#e8a400"
-                    : Colors.secondary
-        }
+        spacing: 8
 
         Row {
-            width: parent.width
-            topPadding: 4
-            spacing: 8
+            id: meters
+            spacing: 6
+            readonly property var list: [
+                { label: "CPU", value: cpuUsage, detail: cpuDetail, alert: cpuUsage > 80 },
+                { label: "RAM", value: ramUsage, detail: ramDetail, alert: ramUsage > 85 },
+                { label: "Disk", value: diskUsage, detail: diskDetail, alert: diskUsage > 90 }
+            ].concat(hasBattery ? [{ label: charging ? "Charging" : "Battery", value: batteryLevel, detail: batteryDetail, alert: batteryLevel <= 15 }] : [])
 
-            Text {
-                text: "󰅐 " + uptime
-                font.pixelSize: Style.caption
-                font.family: Style.font
-                color: Colors.outline
+            Repeater {
+                model: meters.list.length
+                Column {
+                    id: meter
+                    required property int index
+                    readonly property var m: meters.list[index]
+                    width: (col.width - 6 * (meters.list.length - 1)) / meters.list.length
+                    spacing: 4
+                    Accessible.role: Accessible.ProgressBar
+                    Accessible.name: m.label + " " + Math.round(m.value) + " %, " + m.detail
+                    Text {
+                        text: meter.m.label
+                        font.family: Style.textFont
+                        font.pixelSize: Style.caption
+                        color: Colors.onSurfaceVariant
+                    }
+                    Text {
+                        text: Math.round(meter.m.value) + " %"
+                        font.family: Style.textFont
+                        font.features: ({ "tnum": 1 })
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                        color: meter.m.alert ? Colors.errorColor : Colors.onSurface
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: 3
+                        radius: 1.5
+                        color: Colors.surfaceContainerHighest
+                        Rectangle {
+                            width: parent.width * Math.min(meter.m.value / 100, 1)
+                            height: parent.height
+                            radius: 1.5
+                            color: meter.m.alert ? Colors.errorColor : Colors.primary
+                            Behavior on width { NumberAnimation { duration: Style.ms(500); easing.type: Easing.OutCubic } }
+                        }
+                    }
+                    Text {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: meter.m.detail
+                        font.family: Style.textFont
+                        font.pixelSize: Style.caption
+                        color: Colors.onSurfaceVariant
+                    }
+                }
             }
-            Item { width: parent.width - 210; height: 1 }
-            Text {
-                text: "load " + loadAvg
-                font.pixelSize: Style.caption
-                font.family: Style.font
-                color: Colors.outline
-            }
+        }
+
+        Text {
+            text: "Up " + uptime + "  ·  load " + loadAvg
+            font.family: Style.textFont
+            font.pixelSize: Style.caption
+            color: Colors.onSurfaceVariant
         }
     }
 }

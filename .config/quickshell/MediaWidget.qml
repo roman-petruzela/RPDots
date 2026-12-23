@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Effects
@@ -158,15 +159,15 @@ Item {
                 Text {
                     width: parent.width
                     text: root.activePlayer ? (root.activePlayer.trackTitle || "Unknown track") : ""
-                    font.pixelSize: 14; font.weight: Font.DemiBold
-                    font.family: Style.font
+                    font.pixelSize: Style.callout; font.weight: Font.DemiBold
+                    font.family: Style.textFont
                     color: Colors.onSurface; elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
                     text: root.activePlayer
                         ? (root.activePlayer.trackArtist || root.activePlayer.identity || "") : ""
-                    font.pixelSize: Style.caption; font.family: Style.font
+                    font.pixelSize: Style.caption; font.family: Style.textFont
                     color: Colors.onSurfaceVariant; elide: Text.ElideRight
                 }
             }
@@ -222,7 +223,7 @@ Item {
                 id: posLbl
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 text: root.fmtTime(root.trackPos)
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: Style.caption; font.weight: Font.Medium
                 color: Colors.onPrimary
             }
@@ -231,7 +232,7 @@ Item {
                 x: bar.width - width - 12
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.hasLength ? root.fmtTime(root.effectiveLen) : "live"
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: Style.caption
                 color: Colors.onSurfaceVariant
             }
@@ -296,6 +297,8 @@ Item {
             text: btn.icon
             font.pixelSize: btn.main ? 18 : 16
             font.family: Style.iconFont
+            width: Math.round(font.pixelSize * 1.3)
+            horizontalAlignment: Text.AlignHCenter
             color: btn.main ? Colors.onPrimary : Colors.onSurface
         }
 

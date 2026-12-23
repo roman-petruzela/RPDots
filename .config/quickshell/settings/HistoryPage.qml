@@ -183,12 +183,12 @@ Item {
                 spacing: 6
                 SButton {
                     flat: true
-                    icon: "󰆏"; text: ""
+                    icon: "󰆏"; text: ""; label: "Copy"
                     onClicked: Quickshell.execDetached(["wl-copy", nr.modelData.summary + (nr.modelData.body ? "\n" + nr.modelData.body : "")])
                 }
                 SButton {
                     flat: true
-                    icon: "󰑐"; text: ""
+                    icon: "󰑐"; text: ""; label: "Send again"
                     onClicked: Quickshell.execDetached(["notify-send", "-a", nr.modelData.app, nr.modelData.summary, nr.modelData.body])
                 }
             }
@@ -244,7 +244,7 @@ Item {
                 text: cr.modelData.image ? "Image · " + cr.modelData.format.toUpperCase() + " " + cr.modelData.width + "×"
                                            + cr.modelData.height + " · " + cr.modelData.size
                                          : cr.modelData.text
-                font.pixelSize: 12
+                font.pixelSize: Style.footnote
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 3
                 elide: Text.ElideRight
@@ -290,7 +290,7 @@ Item {
                 anchors { left: parent.left; leftMargin: 14; right: sTime.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 text: sr.modelData.command
                 color: Colors.onSurface
-                font.pixelSize: 12
+                font.pixelSize: Style.footnote
                 wrapMode: Text.WrapAnywhere
                 maximumLineCount: 3
                 elide: Text.ElideRight

@@ -18,7 +18,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Style.radiusM
-        color: hover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
+        color: hover.hovered ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainer, 0.75)
         Behavior on color { ColorAnimation { duration: Style.fast } }
     }
     HoverHandler { id: hover }
@@ -30,7 +30,7 @@ Item {
         width: 20
         horizontalAlignment: Text.AlignHCenter
         text: row.icon
-        font.family: Style.font
+        font.family: Style.iconFont
         font.pixelSize: 16
         color: Colors.onSurfaceVariant
     }

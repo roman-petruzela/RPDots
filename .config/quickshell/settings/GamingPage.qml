@@ -56,7 +56,9 @@ Item {
                     id: pad
                     anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
                     text: "󰊴"
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 32
                     color: page.g?.gamemode ? Colors.accent2 : Colors.onSurfaceVariant
                 }
@@ -75,7 +77,7 @@ Item {
                 }
             }
 
-            SHeading { text: "PERFORMANCE" }
+            SHeading { text: "Performance" }
             SRow {
                 label: "Power mode"
                 hint: "Gaming: full power, dGPU clock floor, video wallpaper paused."
@@ -87,7 +89,7 @@ Item {
                 SButton { icon: "󰁔"; text: "Displays"; onClicked: page.host.goTo("displays") }
             }
 
-            SHeading { text: "MANGOHUD OVERLAY" }
+            SHeading { text: "MangoHud overlay" }
             SRow {
                 label: "In every Vulkan game"
                 hint: "Sets MANGOHUD=1 for the session (new games; full effect after logging in again). Otherwise use `mangohud %command%`."
@@ -154,7 +156,7 @@ Item {
                 }
             }
 
-            SHeading { text: "INSTALLED" }
+            SHeading { text: "Installed" }
             SHint {
                 width: parent.width
                 leftPadding: 14; rightPadding: 14

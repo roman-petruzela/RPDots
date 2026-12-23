@@ -30,7 +30,27 @@ Item {
     readonly property var sel: view.find(o => o.name === selected) ?? view[0] ?? null
     readonly property var keyOrder: ["enabled", "mode", "scale", "transform", "position", "vrr"]
 
+    property var maxBrightness: ({})
+    Process {
+        id: blList
+        command: [Quickshell.env("HOME") + "/.local/bin/rp-brightness", "list"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: { try { page.maxBrightness = JSON.parse(text) } catch (e) {} }
+        }
+    }
+    Process {
+        id: blMax
+        onExited: blList.running = true
+    }
+    function setMaxBrightness(output, v) {
+        blMax.running = false
+        blMax.command = [Quickshell.env("HOME") + "/.local/bin/rp-brightness", "max", output, String(v)]
+        blMax.running = true
+    }
+
     function reload() {
+        blList.running = true
         listProc.running = false
         listProc.running = true
     }
@@ -275,7 +295,7 @@ Item {
                     anchors { right: parent.right; bottom: parent.bottom; margins: 10 }
                     spacing: 8
                     SButton { icon: "󰍹"; text: "Identify"; onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/rp-display", "identify"]) }
-                    SButton { icon: "󰑓"; text: ""; onClicked: page.reload() }
+                    SButton { icon: "󰑓"; text: ""; label: "Reload"; onClicked: page.reload() }
                 }
             }
 
@@ -319,7 +339,7 @@ Item {
                 }
             }
 
-            SHeading { text: page.sel ? (page.sel.make + " " + page.sel.model).toUpperCase() : "" }
+            SHeading { text: page.sel ? page.sel.make + " " + page.sel.model : "" }
             SRow {
                 label: "Use this display"
                 hint: "The last display that's on can't be turned off."
@@ -357,6 +377,20 @@ Item {
                     labels: page.scales.map(s => Math.round(s * 100) + "%")
                     current: String(page.sel?.scale ?? 1)
                     onPicked: v => page.set("scale", v)
+                }
+            }
+            SRow {
+                visible: page.sel?.enabled ?? false
+                label: "Maximum brightness"
+                hint: page.maxBrightness[page.sel?.name] !== undefined
+                    ? "What 100% in the bar means on this display."
+                    : "Needs ddcutil and DDC/CI enabled in the monitor's menu."
+                SSlider {
+                    enabled: page.maxBrightness[page.sel?.name] !== undefined
+                    opacity: enabled ? 1 : 0.4
+                    from: 10; to: 100; step: 5; suffix: "%"
+                    value: page.maxBrightness[page.sel?.name] ?? 100
+                    onMoved: v => page.setMaxBrightness(page.sel.name, v)
                 }
             }
             SRow {

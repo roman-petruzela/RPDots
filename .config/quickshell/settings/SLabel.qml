@@ -3,7 +3,7 @@ import "../Colors.js" as Colors
 import qs
 
 Text {
-    font.family: Style.font
+    font.family: Style.textFont
     font.pixelSize: Style.body
     color: Colors.onSurface
 }

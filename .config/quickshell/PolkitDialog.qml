@@ -66,7 +66,7 @@ PanelWindow {
         width: 440
         height: col.implicitHeight + 56
         radius: Style.radiusXL
-        color: Qt.alpha(Colors.surfaceContainer, 0.96)
+        color: Style.glass(Colors.surfaceContainer, 0.96)
         border.width: 1
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
 
@@ -82,7 +82,9 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: "󰌾"
-                    font.family: Style.font
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 26
                     color: Colors.primary
                 }
@@ -92,7 +94,7 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "Authentication required"
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
                 color: Colors.onSurface
@@ -103,8 +105,8 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.flow?.message ?? ""
-                font.family: Style.font
-                font.pixelSize: 12
+                font.family: Style.textFont
+                font.pixelSize: Style.footnote
                 color: Colors.onSurfaceVariant
             }
 
@@ -112,7 +114,7 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "as " + (root.flow?.selectedIdentity?.displayName ?? Quickshell.env("USER"))
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: Style.caption
                 color: Colors.outline
             }
@@ -133,8 +135,8 @@ PanelWindow {
                     enabled: root.flow?.isResponseRequired ?? false
                     echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
                     passwordCharacter: "•"
-                    font.family: Style.font
-                    font.pixelSize: 14
+                    font.family: Style.textFont
+                    font.pixelSize: Style.callout
                     color: Colors.onSurface
                     selectionColor: Qt.alpha(Colors.primary, 0.4)
                     clip: true
@@ -158,7 +160,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.flow?.supplementaryMessage ?? ""
-                font.family: Style.font
+                font.family: Style.textFont
                 font.pixelSize: Style.caption
                 color: root.flow?.supplementaryIsError ? Colors.errorColor : Colors.onSurfaceVariant
             }
@@ -197,7 +199,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: modelData.label
-                            font.family: Style.font
+                            font.family: Style.textFont
                             font.pixelSize: Style.body
                             font.weight: modelData.primary ? Font.DemiBold : Font.Normal
                             color: modelData.primary ? Colors.onPrimary : Colors.onSurface

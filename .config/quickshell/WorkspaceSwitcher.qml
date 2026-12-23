@@ -10,7 +10,6 @@ PanelWindow {
 
     required property var niri
 
-    readonly property string fontFamily: Style.font
     readonly property int cardW: 212
     readonly property int screenH: Math.round(cardW * 9 / 16)
     readonly property int cardH: screenH + 46
@@ -110,7 +109,7 @@ PanelWindow {
         width: grid.width - root.gap + 36 + (root.overflow ? 12 : 0)
         height: grid.height - root.gap + 36 + (root.overflow ? 16 : 0)
         radius: Style.radiusXL
-        color: Qt.alpha(Colors.surfaceContainer, 0.78)
+        color: Style.glass(Colors.surfaceContainer, 0.78)
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
         border.width: 1
 
@@ -189,7 +188,7 @@ PanelWindow {
                         visible: card.modelData.output !== ""
                         anchors { left: parent.left; top: parent.top; margins: 6 }
                         text: card.modelData.output
-                        font.family: root.fontFamily
+                        font.family: Style.textFont
                         font.pixelSize: Style.caption
                         color: Colors.onSurfaceVariant
                     }
@@ -216,7 +215,7 @@ PanelWindow {
                     Text {
                         id: num
                         text: card.modelData.label
-                        font.family: root.fontFamily
+                        font.family: Style.textFont
                         font.pixelSize: 17
                         font.weight: Font.DemiBold
                         color: card.sel ? Colors.primary : Colors.onSurface
@@ -226,8 +225,8 @@ PanelWindow {
                         width: parent.width - num.x - num.width - 8
                         text: card.modelData.title
                         elide: Text.ElideRight
-                        font.family: root.fontFamily
-                        font.pixelSize: 12
+                        font.family: Style.textFont
+                        font.pixelSize: Style.footnote
                         color: Colors.onSurfaceVariant
                     }
                 }
@@ -266,7 +265,7 @@ PanelWindow {
             visible: root.overflow
             anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 10 }
             text: (root.selected + 1) + " / " + root.items.length
-            font.family: root.fontFamily
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }

@@ -69,7 +69,7 @@ PanelWindow {
         width: 440
         height: col.implicitHeight + 56
         radius: Style.radiusXL
-        color: Qt.alpha(Colors.surfaceContainer, 0.96)
+        color: Style.glass(Colors.surfaceContainer, 0.96)
         border.width: 1
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
         focus: true
@@ -84,7 +84,9 @@ PanelWindow {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.current?.source === "network" ? "󰖩" : "󰂯"
-                font.family: Style.font
+                font.family: Style.iconFont
+                width: Math.round(font.pixelSize * 1.3)
+                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 32
                 color: Colors.primary
             }

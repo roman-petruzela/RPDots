@@ -160,7 +160,7 @@ Item {
                             id: tagT
                             anchors.centerIn: parent
                             text: ar.modelData.hidden ? "hidden" : "flatpak"
-                            font.family: Style.font; font.pixelSize: Style.caption
+                            font.family: Style.textFont; font.pixelSize: Style.caption
                             color: Colors.accent2
                         }
                     }
@@ -248,7 +248,7 @@ Item {
                 visible: page.tab === "defaults"
                 width: parent.width
                 spacing: 2
-                SHeading { text: "OPEN WITH" }
+                SHeading { text: "Open with" }
                 Repeater {
                     model: page.defaults
                     SRow {
@@ -279,7 +279,7 @@ Item {
                 Item {
                     width: parent.width
                     height: 50
-                    SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "START AT LOGIN" }
+                    SHeading { anchors.verticalCenter: parent.verticalCenter; topPadding: 0; bottomPadding: 0; text: "Start at login" }
                     SButton {
                         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         icon: "󰐕"; text: "Add app"
@@ -309,7 +309,7 @@ Item {
                         }
                     }
                 }
-                SHeading { text: "RICE SERVICES" }
+                SHeading { text: "Rice services" }
                 SHint {
                     width: parent.width
                     leftPadding: 14; rightPadding: 14; bottomPadding: 6
@@ -318,7 +318,7 @@ Item {
                 }
                 SHeading {
                     visible: page.autostart.some(a => !a.here)
-                    text: "FOR OTHER DESKTOPS  ·  " + page.autostart.filter(a => !a.here).length
+                    text: "For other desktops  ·  " + page.autostart.filter(a => !a.here).length
                 }
                 SHint {
                     visible: page.autostart.some(a => !a.here)

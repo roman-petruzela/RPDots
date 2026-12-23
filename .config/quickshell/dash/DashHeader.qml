@@ -8,9 +8,9 @@ Item {
 
     property string subtitle: ""
     property var now: new Date()
-    implicitHeight: 176
+    implicitHeight: 148
 
-    Timer { interval: 1000; running: head.visible; repeat: true; triggeredOnStart: true; onTriggered: head.now = new Date() }
+    Timer { interval: 5000; running: head.visible; repeat: true; triggeredOnStart: true; onTriggered: head.now = new Date() }
 
     Image {
         anchors.fill: parent
@@ -34,34 +34,24 @@ Item {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 22; rightMargin: 22; bottomMargin: 14 }
         spacing: 2
 
-        Row {
-            spacing: 6
-            Text {
-                id: hm
-                text: Qt.formatTime(head.now, "HH:mm")
-                font.family: Style.font
-                font.pixelSize: 56
-                font.weight: Font.Light
-                color: Colors.onSurface
-            }
-            Text {
-                anchors.baseline: hm.baseline
-                text: Qt.formatTime(head.now, "ss")
-                font.family: Style.font
-                font.pixelSize: 18
-                color: Colors.primary
-            }
+        Text {
+            text: Qt.formatTime(head.now, "HH:mm")
+            font.family: Style.textFont
+            font.features: ({ "tnum": 1 })
+            font.pixelSize: 52
+            font.weight: Font.DemiBold
+            color: Colors.onSurface
         }
         Text {
             text: Qt.formatDate(head.now, "dddd d. MMMM")
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.body
             color: Colors.onSurface
         }
         Text {
             visible: head.subtitle !== ""
             text: head.subtitle
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }

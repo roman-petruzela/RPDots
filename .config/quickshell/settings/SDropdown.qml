@@ -15,8 +15,8 @@ ComboBox {
     model: options.map((o, i) => labels[i] ?? o)
     currentIndex: options.indexOf(current)
     onActivated: i => dd.picked(options[i])
-    font.family: Style.font
-    font.pixelSize: 12
+    font.family: Style.textFont
+    font.pixelSize: Style.footnote
 
     background: Rectangle {
         radius: Style.radiusS
@@ -37,8 +37,10 @@ ComboBox {
         x: dd.width - width - 12
         anchors.verticalCenter: parent.verticalCenter
         text: dd.popup.visible ? "󰅃" : "󰅀"
-        font.family: Style.font
-        font.pixelSize: 14
+        font.family: Style.iconFont
+        width: Math.round(font.pixelSize * 1.3)
+        horizontalAlignment: Text.AlignHCenter
+        font.pixelSize: Style.callout
         color: Colors.onSurfaceVariant
     }
     delegate: ItemDelegate {

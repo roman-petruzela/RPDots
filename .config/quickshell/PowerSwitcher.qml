@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
@@ -106,8 +107,10 @@ Flyout {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.icon
+                    width: 22
+                    horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 18
-                    font.family: Style.font
+                    font.family: Style.iconFont
                     color: isActive ? Colors.primary : Colors.onSurfaceVariant
                 }
 
@@ -120,8 +123,8 @@ Flyout {
                         width: parent.width
                         text: modelData.label
                         elide: Text.ElideRight
-                        font.pixelSize: 12
-                        font.family: Style.font
+                        font.pixelSize: Style.footnote
+                        font.family: Style.textFont
                         font.weight: isActive ? Font.Medium : Font.Normal
                         color: isActive ? Colors.onSurface : Colors.onSurfaceVariant
                     }
@@ -130,7 +133,7 @@ Flyout {
                         text: modelData.hint
                         elide: Text.ElideRight
                         font.pixelSize: Style.caption
-                        font.family: Style.font
+                        font.family: Style.textFont
                         color: Colors.outline
                     }
                 }
@@ -138,14 +141,21 @@ Flyout {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰄬"
-                    font.pixelSize: 14
-                    font.family: Style.font
+                    font.pixelSize: Style.callout
+                    font.family: Style.iconFont
+                    width: Math.round(font.pixelSize * 1.3)
+                    horizontalAlignment: Text.AlignHCenter
                     color: Colors.primary
                     opacity: isActive ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Style.fast } }
                 }
             }
 
+            KeyArea {
+                name: modelData.label + ", " + modelData.hint
+                checked: isActive
+                onActivated: root.setMode(modelData.id)
+            }
             MouseArea {
                 id: rowHover
                 anchors.fill: parent
@@ -184,8 +194,9 @@ Flyout {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 16
                     text: modelData.icon
-                    font.pixelSize: 12
-                    font.family: Style.font
+                    font.pixelSize: Style.footnote
+                    font.family: Style.iconFont
+                    horizontalAlignment: Text.AlignHCenter
                     color: Colors.outline
                 }
                 Text {
@@ -193,7 +204,7 @@ Flyout {
                     width: 68
                     text: modelData.label
                     font.pixelSize: Style.caption
-                    font.family: Style.font
+                    font.family: Style.textFont
                     color: Colors.outline
                 }
                 Text {
@@ -202,7 +213,7 @@ Flyout {
                     text: modelData.value
                     elide: Text.ElideRight
                     font.pixelSize: Style.caption
-                    font.family: Style.font
+                    font.family: Style.textFont
                     color: Colors.onSurfaceVariant
                 }
             }

@@ -42,15 +42,15 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: chip.text
-            font.family: Style.font
-            font.pixelSize: 12
+            font.family: Style.textFont
+            font.pixelSize: Style.footnote
             color: chip.selected ? Colors.onSurface : Colors.onSurfaceVariant
         }
         Text {
             visible: chip.count >= 0
             anchors.verticalCenter: parent.verticalCenter
             text: chip.count
-            font.family: Style.font
+            font.family: Style.textFont
             font.pixelSize: Style.caption
             color: chip.selected ? Colors.primary : Colors.outline
         }
