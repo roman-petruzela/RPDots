@@ -38,6 +38,7 @@ PKGS=(
     mpv
     matugen
     imagemagick
+    librsvg
     ffmpeg
     python
     python-gobject
@@ -54,6 +55,7 @@ PKGS=(
     zenity
     playerctl
     brightnessctl
+    ddcutil
     wireplumber
     pipewire-audio
     sound-theme-freedesktop
@@ -74,6 +76,7 @@ PKGS=(
     cava
 
     ttf-jetbrains-mono-nerd
+    ttf-nunito
     bibata-cursor-theme-bin
     papirus-icon-theme
     qt6ct
@@ -104,10 +107,13 @@ EXTRAS=(
     neovim
     btop
     fastfetch
+    wlsunset
+    iw
+    smartmontools
 )
 
 NOT_DEPLOYED=(.gitignore .stow-local-ignore README.md install.sh CLAUDE.md .gitconfig
-    .githooks .github .qmllint.ini .local/bin/theme-modules/.shellcheckrc tests)
+    .githooks .github .qmllint.ini .local/bin/theme-modules/.shellcheckrc tests LICENSE)
 
 need_sudo() {
     [[ -n "${SUDO_KEEPALIVE:-}" ]] && return 0

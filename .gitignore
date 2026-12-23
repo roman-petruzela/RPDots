@@ -29,3 +29,5 @@ __pycache__/
 
 CLAUDE.md
 .config/fastfetch/config.jsonc
+
+.serena/

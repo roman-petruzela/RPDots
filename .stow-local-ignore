@@ -10,3 +10,4 @@ CLAUDE\.md
 ^/tests
 \.github
 \.qmllint\.ini
+^/LICENSE
