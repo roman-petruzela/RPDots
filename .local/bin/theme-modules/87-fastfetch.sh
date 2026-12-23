@@ -4,149 +4,56 @@ set -euo pipefail
 CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fastfetch"
 CFG_FILE="$CFG_DIR/config.jsonc"
-BASE_IMG="$CFG_DIR/rplogo.png"
-LOGO_OUT="$CACHE_DIR/rplogo-small.png"
-LOGO_TARGET_SIZE=256
+LOGO_SVG="$CFG_DIR/logo.svg"
+LOGO_OUT="$CACHE_DIR/logo.png"
 mkdir -p "$CACHE_DIR"
 
-logo_source="$BASE_IMG"
-logo_type="kitty-icat"
+accent=$(sed -n 's/^var primary *= *"#\([0-9a-fA-F]\{6\}\)".*/\1/p' \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/Colors.js" 2>/dev/null || true)
+accent="${accent:-e6e1e5}"
 
-if command -v magick >/dev/null 2>&1 && [[ -f "$BASE_IMG" ]]; then
-    if magick "$BASE_IMG" -resize "${LOGO_TARGET_SIZE}x${LOGO_TARGET_SIZE}" -depth 8 "$LOGO_OUT" 2>/dev/null; then
-        logo_source="$LOGO_OUT"
-    elif [[ -f "$LOGO_OUT" ]]; then
-        logo_source="$LOGO_OUT"
-    fi
+if command -v rsvg-convert >/dev/null 2>&1 && [[ -f "$LOGO_SVG" ]]; then
+    sed "s/#000\"/#$accent\"/g" "$LOGO_SVG" | rsvg-convert -w 512 -h 512 -o "$LOGO_OUT" || true
 fi
 
-cat > "$CFG_FILE" <<'EOF'
+rgb="38;2;$((16#${accent:0:2}));$((16#${accent:2:2}));$((16#${accent:4:2}))"
+
+cat >"$CFG_FILE" <<'EOF'
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "source": "__LOGO_SOURCE__",
-    "type": "__LOGO_TYPE__",
-    "width": 24
+    "source": "~/.cache/fastfetch/logo.png",
+    "type": "kitty-icat",
+    "width": 22,
+    "height": 11,
+    "padding": { "top": 2, "left": 2, "right": 4 }
   },
   "display": {
-    "separator": " : ",
+    "separator": "  ",
+    "key": { "width": 14 },
+    "color": { "keys": "__ACCENT__", "title": "__ACCENT__" }
   },
   "modules": [
-    {
-      "type": "command",
-      "key": "  ",
-      "keyColor": "blue",
-      "text": "if command -v hyprctl >/dev/null 2>&1; then hyprctl splash 2>/dev/null || echo 'RPRice'; else echo 'RPRice'; fi"
-    },
-    {
-      "type": "custom",
-      "format": "┌─────────────────────────────────────────────────────────┐"
-    },
-    {
-      "type": "chassis",
-      "key": " 󰇺 Chassis",
-      "format": "{1} {2} {3}"
-    },
-    {
-      "type": "os",
-      "key": " 󰣇 OS",
-      "format": "{2}",
-      "keyColor": "red"
-    },
-    {
-      "type": "kernel",
-      "key": "  Kernel",
-      "format": "{2}",
-      "keyColor": "red"
-    },
-    {
-      "type": "packages",
-      "key": " 󰏗 Packages",
-      "keyColor": "green"
-    },
-    {
-      "type": "display",
-      "key": " 󰍹 Display",
-      "format": "{1}x{2} @ {3}Hz [{7}]",
-      "keyColor": "green"
-    },
-    {
-      "type": "terminal",
-      "key": "  Terminal",
-      "keyColor": "yellow"
-    },
-    {
-      "type": "wm",
-      "key": " 󱗃 WM",
-      "format": "{2}",
-      "keyColor": "yellow"
-    },
-    {
-      "type": "custom",
-      "format": "└─────────────────────────────────────────────────────────┘"
-    },
     "break",
-    {
-      "type": "title",
-      "key": "  ",
-      "format": "{6}{7}{8}"
-    },
-    {
-      "type": "custom",
-      "format": "┌─────────────────────────────────────────────────────────┐"
-    },
-    {
-      "type": "cpu",
-      "format": "{1} @ {7}",
-      "key": "  CPU",
-      "keyColor": "blue"
-    },
-    {
-      "type": "gpu",
-      "format": "{1} {2}",
-      "key": " 󰊴 GPU",
-      "keyColor": "blue"
-    },
-    {
-      "type": "gpu",
-      "format": "{3}",
-      "key": "  GPU Driver",
-      "keyColor": "magenta"
-    },
-    {
-      "type": "memory",
-      "key": "  Memory ",
-      "keyColor": "magenta"
-    },
-    {
-      "type": "disk",
-      "key": " 󱦟 OS Age ",
-      "folders": "/",
-      "keyColor": "red",
-      "format": "{days} days"
-    },
-    {
-      "type": "uptime",
-      "key": " 󱫐 Uptime ",
-      "keyColor": "red"
-    },
-    {
-      "type": "custom",
-      "format": "└─────────────────────────────────────────────────────────┘"
-    },
-    {
-      "type": "colors",
-      "paddingLeft": 2,
-      "symbol": "circle"
-    },
-    "break"
+    { "type": "title", "format": "{user-name-colored}@{host-name-colored}" },
+    { "type": "separator", "string": "─", "times": 40 },
+    { "type": "os", "key": "󰣇  OS", "format": "{pretty-name}" },
+    { "type": "kernel", "key": "\uf17c  Kernel", "format": "{release}" },
+    { "type": "wm", "key": "󱗃  WM", "format": "{pretty-name} {version}" },
+    { "type": "terminal", "key": "\uf120  Terminal", "format": "{pretty-name}" },
+    { "type": "packages", "key": "󰏗  Packages" },
+    { "type": "uptime", "key": "󱫐  Uptime" },
+    "break",
+    { "type": "cpu", "key": "\uf2db  CPU", "format": "{name}" },
+    { "type": "gpu", "key": "󰢮  GPU", "format": "{name}" },
+    { "type": "memory", "key": "\uf1c0  Memory" },
+    { "type": "disk", "key": "󰋊  Disk", "folders": "/" },
+    { "type": "display", "key": "󰍹  Display", "format": "{width}x{height} @ {refresh-rate} Hz" },
+    "break",
+    { "type": "colors", "symbol": "circle" }
   ]
 }
 EOF
 
-sed -i \
-    -e "s|__LOGO_SOURCE__|${logo_source}|g" \
-    -e "s|__LOGO_TYPE__|${logo_type}|g" \
-    "$CFG_FILE"
-
+sed -i "s/__ACCENT__/$rgb/g" "$CFG_FILE"
 chmod 0644 "$CFG_FILE"
