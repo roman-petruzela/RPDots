@@ -31,7 +31,7 @@ cmd_status() {
 
     if [[ -n "$wdev" && "$radio" == "enabled" ]]; then
         networks=$(
-            nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list ifname "$wdev" 2>/dev/null | detabify |
+            nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list ifname "$wdev" --rescan no 2>/dev/null | detabify |
             awk -F: -v OFS='\t' '$2 != "" { print $1, $2, $3, $4 }' | retabify |
             jq -R -s --argjson saved "$saved" '
                 split("\n") | map(select(length > 0)) | map(split("\t"))
