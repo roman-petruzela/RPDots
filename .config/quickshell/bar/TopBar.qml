@@ -198,12 +198,50 @@ PanelWindow {
             visible: bar.windowTitle !== ""
             HoverHandler { id: titleHover }
             BarTooltip { target: titlePill; text: bar.windowApp; wanted: titleHover.hovered }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: bar.windowTitle
-                font.family: Style.textFont
-                font.pixelSize: Style.body
-                color: Colors.onSurface
+            // Slides up on a window switch only; a title changing in place just updates.
+            Item {
+                id: swap
+                property var winId
+                property string current
+                property real t: 1
+                function sync() {
+                    const id = bar.activeWindow?.id ?? 0
+                    if (id !== winId) {
+                        winId = id
+                        leaving.text = current
+                        slide.restart()
+                    }
+                    current = bar.windowTitle
+                }
+                Component.onCompleted: sync()
+                Connections {
+                    target: bar
+                    function onWindowTitleChanged() { Qt.callLater(swap.sync) }
+                    function onActiveWindowChanged() { Qt.callLater(swap.sync) }
+                }
+                NumberAnimation { id: slide; target: swap; property: "t"; from: 0; to: 1; duration: Style.normal; easing.type: Easing.OutCubic }
+
+                width: entering.implicitWidth
+                height: parent.height
+                clip: true
+                Behavior on width { NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic } }
+
+                Text {
+                    id: leaving
+                    y: (swap.height - height) / 2 - swap.t * swap.height
+                    opacity: 1 - swap.t
+                    font: entering.font
+                    color: entering.color
+                }
+                Text {
+                    id: entering
+                    y: (swap.height - height) / 2 + (1 - swap.t) * swap.height
+                    opacity: swap.t
+                    text: swap.current
+                    font.family: Style.textFont
+                    font.pixelSize: Style.body
+                    color: Colors.onSurface
+                }
             }
         }
 
