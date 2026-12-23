@@ -1,6 +1,7 @@
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Flyout {
     id: root
@@ -108,7 +109,7 @@ Flyout {
     Rectangle {
         width: root.cardWidth - 32
         height: 50
-        radius: 12
+        radius: Style.radiusM
         color: Colors.surfaceContainerHigh
 
         Row {
@@ -122,7 +123,7 @@ Flyout {
                 text: root.data.routeDevice === (root.wifi ? root.wifi.device : "")
                     ? "" : "󰌘"
                 font.pixelSize: 18
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 color: root.data.routeIp ? Colors.primary : Colors.outline
             }
 
@@ -145,7 +146,7 @@ Flyout {
                     }
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     color: Colors.onSurface
                 }
                 Text {
@@ -154,8 +155,8 @@ Flyout {
                     text: root.data.routeIp
                         ? root.data.routeDevice + " · " + root.data.routeIp
                         : "no default route"
-                    font.pixelSize: 10
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: Style.caption
+                    font.family: Style.font
                     color: Colors.outline
                 }
             }
@@ -173,7 +174,7 @@ Flyout {
             anchors.verticalCenter: parent.verticalCenter
             text: "Wi-Fi"
             font.pixelSize: 12
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             color: Colors.onSurfaceVariant
         }
 
@@ -182,8 +183,8 @@ Flyout {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.busy ? "working…" : (root.data.wifiEnabled ? "on" : "off")
-            font.pixelSize: 11
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Style.caption
+            font.family: Style.font
             color: Colors.outline
         }
 
@@ -195,14 +196,14 @@ Flyout {
                           Qt.color(Colors.primary).g,
                           Qt.color(Colors.primary).b, 0.45)
                 : Colors.surfaceContainerHighest
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Style.fast } }
 
             Rectangle {
                 width: 16; height: 16; radius: 8
                 y: 3
                 x: root.data.wifiEnabled ? parent.width - width - 3 : 3
                 color: root.data.wifiEnabled ? Colors.primary : Colors.outline
-                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {
@@ -230,7 +231,7 @@ Flyout {
                 Rectangle {
                     width: parent.width
                     height: 42
-                    radius: 10
+                    radius: Style.radiusS
 
                     color: modelData.active
                         ? Qt.rgba(Qt.color(Colors.primary).r,
@@ -240,7 +241,7 @@ Flyout {
                             ? Colors.surfaceContainerHigh
                             : "transparent"
 
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: Style.fast } }
 
                     Row {
                         anchors.fill: parent
@@ -252,7 +253,7 @@ Flyout {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.signalIcon(modelData.signal)
                             font.pixelSize: 15
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Style.font
                             color: modelData.active ? Colors.primary : Colors.onSurfaceVariant
                         }
 
@@ -262,7 +263,7 @@ Flyout {
                             text: modelData.ssid
                             elide: Text.ElideRight
                             font.pixelSize: 12
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Style.font
                             font.weight: modelData.active ? Font.Medium : Font.Normal
                             color: modelData.active ? Colors.onSurface : Colors.onSurfaceVariant
                         }
@@ -270,16 +271,16 @@ Flyout {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.secured ? "󰌾" : ""
-                            font.pixelSize: 11
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: Style.caption
+                            font.family: Style.font
                             color: Colors.outline
                         }
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.active ? "󰄬" : (modelData.saved ? "󰆓" : "")
-                            font.pixelSize: 13
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: Style.body
+                            font.family: Style.font
                             color: modelData.active ? Colors.primary : Colors.outline
                         }
                     }
@@ -303,7 +304,7 @@ Flyout {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 78
                         height: 30
-                        radius: 8
+                        radius: Style.radiusS
                         color: Colors.surfaceContainerHighest
                         border.color: Colors.outlineVariant
                         border.width: 1
@@ -316,7 +317,7 @@ Flyout {
                             verticalAlignment: TextInput.AlignVCenter
                             echoMode: TextInput.Password
                             font.pixelSize: 12
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Style.font
                             color: Colors.onSurface
                             selectionColor: Colors.primary
                             focus: root.pendingSsid === modelData.ssid
@@ -352,8 +353,8 @@ Flyout {
                         Text {
                             anchors.centerIn: parent
                             text: "Connect"
-                            font.pixelSize: 11
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: Style.caption
+                            font.family: Style.font
                             color: Colors.onSurfaceVariant
                         }
 
@@ -380,8 +381,8 @@ Flyout {
         visible: text !== ""
         wrapMode: Text.WordWrap
         topPadding: 6
-        font.pixelSize: 11
-        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: Style.caption
+        font.family: Style.font
         color: Colors.errorColor
     }
 
@@ -405,7 +406,7 @@ Flyout {
 
                 width: (root.cardWidth - 32 - 16) / 3
                 height: 34
-                radius: 10
+                radius: Style.radiusS
                 color: actHover.containsMouse
                     ? Qt.rgba(Qt.color(Colors.primary).r,
                               Qt.color(Colors.primary).g,
@@ -416,7 +417,7 @@ Flyout {
                                       Qt.color(Colors.primary).b, 0.3)
                 border.width: 1
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
 
                 Row {
                     anchors.centerIn: parent
@@ -426,14 +427,14 @@ Flyout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.icon
                         font.pixelSize: 12
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         color: Colors.primary
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
-                        font.pixelSize: 11
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: Style.caption
+                        font.family: Style.font
                         color: Colors.onSurfaceVariant
                     }
                 }

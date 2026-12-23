@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Scope {
     id: root
@@ -43,7 +44,7 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.name
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.pixelSize: 34
                         font.weight: Font.DemiBold
                         color: Colors.primary
@@ -51,15 +52,15 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.name.startsWith("eDP") ? "Laptop display" : (win.modelData.model || "")
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 13
+                        font.family: Style.font
+                        font.pixelSize: Style.body
                         color: Colors.onSurfaceVariant
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.modelData.width + " × " + win.modelData.height
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 11
+                        font.family: Style.font
+                        font.pixelSize: Style.caption
                         color: Colors.onSurfaceVariant
                     }
                 }

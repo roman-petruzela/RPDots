@@ -4,13 +4,14 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
 
     required property var niri
 
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     readonly property int cardW: 212
     readonly property int cardH: 162
     readonly property int gap: 12
@@ -129,7 +130,7 @@ PanelWindow {
         id: panel
         width: grid.width - root.gap + 36 + (root.overflow ? 12 : 0)
         height: grid.height - root.gap + 36 + (root.overflow ? 16 : 0)
-        radius: 22
+        radius: Style.radiusXL
         color: Qt.alpha(Colors.surfaceContainer, 0.78)
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
         border.width: 1
@@ -190,7 +191,7 @@ PanelWindow {
 
                 width: root.cardW
                 height: root.cardH
-                radius: 16
+                radius: Style.radiusL
                 color: card.sel
                     ? Qt.alpha(Colors.surfaceContainerHighest, 0.95)
                     : Qt.alpha(Colors.surfaceContainerHigh, 0.5)
@@ -226,14 +227,14 @@ PanelWindow {
                             Text {
                                 text: card.modelData.where
                                 font.family: root.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Style.caption
                                 color: Colors.onSurfaceVariant
                             }
                             Text {
                                 visible: text !== ""
                                 text: card.modelData.output
                                 font.family: root.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Style.caption
                                 color: Qt.alpha(Colors.onSurfaceVariant, 0.7)
                             }
                         }
@@ -298,7 +299,7 @@ PanelWindow {
             anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 10 }
             text: (root.selected + 1) + " / " + root.items.length
             font.family: root.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }
     }

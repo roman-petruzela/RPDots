@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Rectangle {
     id: card
@@ -20,16 +21,16 @@ Rectangle {
     signal expired()
 
     implicitHeight: content.implicitHeight + 24 + (lifetime > 0 ? 4 : 0)
-    radius: 16
+    radius: Style.radiusL
     color: popup ? Qt.alpha(Colors.surfaceContainer, 0.94)
          : hover.hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
     border.width: popup || critical ? 1 : 0
     border.color: critical ? Colors.errorColor : Colors.outlineVariant
     clip: true
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Style.fast } }
 
     opacity: leaving ? 0 : 1
-    Behavior on opacity { NumberAnimation { duration: 160 } }
+    Behavior on opacity { NumberAnimation { duration: Style.fast } }
 
     function leave() {
         if (leaving) return
@@ -99,12 +100,12 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 visible: iconBox.img === "" && iconBox.appIcon === ""
-                radius: 10
+                radius: Style.radiusS
                 color: Qt.alpha(Colors.primary, 0.16)
                 Text {
                     anchors.centerIn: parent
                     text: "\u{f009a}"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 18
                     color: Colors.primary
                 }
@@ -123,8 +124,8 @@ Rectangle {
                     anchors { left: parent.left; right: closeBtn.left; rightMargin: 8 }
                     text: (card.notif ? card.notif.appName : "") || "Notification"
                     elide: Text.ElideRight
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.family: Style.font
+                    font.pixelSize: Style.caption
                     color: card.critical ? Colors.errorColor : Colors.onSurfaceVariant
                 }
                 Text {
@@ -132,9 +133,9 @@ Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     text: "\u{f0156}"
                     opacity: hover.hovered ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 13
+                    Behavior on opacity { NumberAnimation { duration: Style.fast } }
+                    font.family: Style.font
+                    font.pixelSize: Style.body
                     color: closeArea.containsMouse ? Colors.primary : Colors.onSurfaceVariant
                     MouseArea {
                         id: closeArea
@@ -154,8 +155,8 @@ Rectangle {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 13
+                font.family: Style.font
+                font.pixelSize: Style.body
                 font.weight: Font.DemiBold
                 color: Colors.onSurface
             }
@@ -168,7 +169,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 maximumLineCount: card.popup ? 4 : 3
                 elide: Text.ElideRight
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 12
                 color: Colors.onSurfaceVariant
                 linkColor: Colors.primary
@@ -187,14 +188,14 @@ Rectangle {
                         required property var modelData
                         width: actionText.implicitWidth + 24
                         height: 28
-                        radius: 14
+                        radius: Style.radiusM
                         color: actArea.containsMouse ? Colors.primaryContainer : Qt.alpha(Colors.surfaceContainerHighest, 0.9)
                         Text {
                             id: actionText
                             anchors.centerIn: parent
                             text: parent.modelData.text
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 11
+                            font.family: Style.font
+                            font.pixelSize: Style.caption
                             color: actArea.containsMouse ? Colors.onPrimaryContainer : Colors.onSurface
                         }
                         MouseArea {

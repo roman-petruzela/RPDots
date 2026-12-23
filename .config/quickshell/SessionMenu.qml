@@ -2,11 +2,12 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
 
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
 
     readonly property var actions: [
         { key: "L", label: "Lock",      glyph: "", cmd: [Quickshell.env("HOME") + "/.local/bin/rp-lock"] },
@@ -56,7 +57,7 @@ PanelWindow {
         anchors.fill: parent
         color: Qt.alpha(Colors.background, 0.4)
         opacity: root.shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
     }
 
     MouseArea {
@@ -174,14 +175,14 @@ PanelWindow {
                             Text {
                                 text: modelData[0]
                                 font.family: root.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Style.body
                                 font.weight: Font.Medium
                                 color: Colors.onSurface
                             }
                             Text {
                                 text: modelData[1]
                                 font.family: root.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Style.body
                                 color: Colors.onSurfaceVariant
                             }
                         }

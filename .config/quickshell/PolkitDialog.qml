@@ -3,6 +3,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
@@ -64,7 +65,7 @@ PanelWindow {
         anchors.centerIn: parent
         width: 440
         height: col.implicitHeight + 56
-        radius: 22
+        radius: Style.radiusXL
         color: Qt.alpha(Colors.surfaceContainer, 0.96)
         border.width: 1
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
@@ -81,7 +82,7 @@ PanelWindow {
                 Text {
                     anchors.centerIn: parent
                     text: "󰌾"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 26
                     color: Colors.primary
                 }
@@ -91,7 +92,7 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "Authentication required"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
                 color: Colors.onSurface
@@ -102,7 +103,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.flow?.message ?? ""
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 12
                 color: Colors.onSurfaceVariant
             }
@@ -111,15 +112,15 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "as " + (root.flow?.selectedIdentity?.displayName ?? Quickshell.env("USER"))
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
+                font.family: Style.font
+                font.pixelSize: Style.caption
                 color: Colors.outline
             }
 
             Rectangle {
                 width: parent.width
                 height: 42
-                radius: 12
+                radius: Style.radiusM
                 color: Colors.surfaceContainerHighest
                 border.width: 1
                 border.color: root.flow?.supplementaryIsError ? Colors.errorColor
@@ -132,7 +133,7 @@ PanelWindow {
                     enabled: root.flow?.isResponseRequired ?? false
                     echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
                     passwordCharacter: "•"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 14
                     color: Colors.onSurface
                     selectionColor: Qt.alpha(Colors.primary, 0.4)
@@ -157,8 +158,8 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.flow?.supplementaryMessage ?? ""
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
+                font.family: Style.font
+                font.pixelSize: Style.caption
                 color: root.flow?.supplementaryIsError ? Colors.errorColor : Colors.onSurfaceVariant
             }
 
@@ -167,8 +168,8 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.flow?.actionId ?? ""
-                font.family: "JetBrainsMono Nerd Font Mono"
-                font.pixelSize: 10
+                font.family: Style.monoFont
+                font.pixelSize: Style.caption
                 color: Colors.outline
             }
 
@@ -185,7 +186,7 @@ PanelWindow {
                         required property var modelData
                         width: 150
                         height: 38
-                        radius: 12
+                        radius: Style.radiusM
                         color: modelData.primary
                             ? (btnHover.hovered ? Qt.lighter(Colors.primary, 1.1) : Colors.primary)
                             : (btnHover.hovered ? Qt.alpha(Colors.onSurface, 0.08) : "transparent")
@@ -196,8 +197,8 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: modelData.label
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 13
+                            font.family: Style.font
+                            font.pixelSize: Style.body
                             font.weight: modelData.primary ? Font.DemiBold : Font.Normal
                             color: modelData.primary ? Colors.onPrimary : Colors.onSurface
                         }

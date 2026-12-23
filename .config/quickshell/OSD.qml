@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Item {
     id: root
@@ -132,22 +133,22 @@ Item {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: root.showing ? 300 : 200
+                    duration: Style.ms(root.showing ? 300 : 200)
                     easing.type: root.showing ? Easing.OutCubic : Easing.InCubic
                 }
             }
             Behavior on opacity {
                 SequentialAnimation {
-                    PauseAnimation { duration: root.showing ? 0 : 140 }
-                    NumberAnimation { duration: root.showing ? 120 : 90 }
+                    PauseAnimation { duration: Style.ms(root.showing ? 0 : 140) }
+                    NumberAnimation { duration: Style.ms(root.showing ? 120 : 90) }
                 }
             }
 
             SequentialAnimation on scale {
                 id: bump
                 running: false
-                NumberAnimation { to: 1.04; duration: 70; easing.type: Easing.OutQuad }
-                NumberAnimation { to: 1; duration: 180; easing.type: Easing.OutBack; easing.overshoot: 3 }
+                NumberAnimation { to: 1.04; duration: Style.ms(70); easing.type: Easing.OutQuad }
+                NumberAnimation { to: 1; duration: Style.ms(180); easing.type: Easing.OutBack; easing.overshoot: 3 }
             }
 
             Rectangle {
@@ -157,8 +158,8 @@ Item {
                 radius: height / 2
                 width: Math.min(pill.width, parent.height + (pill.full - parent.height) * Math.max(0, Math.min(100, root.osdMuted ? 0 : root.osdValue)) / 100)
                 color: root.osdMuted ? Colors.outline : Colors.primary
-                Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 160 } }
+                Behavior on width { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
             }
 
             Rectangle {
@@ -174,14 +175,14 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.icon
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Style.iconFont
                 font.pixelSize: 20
                 color: root.osdMuted ? Colors.surface : root.osdType === "device" && root.osdWarn ? Colors.surface : Colors.onPrimary
                 SequentialAnimation on scale {
                     id: iconPop
                     running: false
-                    NumberAnimation { to: 0.7; duration: 70; easing.type: Easing.InQuad }
-                    NumberAnimation { to: 1; duration: 200; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
+                    NumberAnimation { to: 0.7; duration: Style.ms(70); easing.type: Easing.InQuad }
+                    NumberAnimation { to: 1; duration: Style.ms(200); easing.type: Easing.OutBack; easing.overshoot: 2.5 }
                 }
             }
 
@@ -190,7 +191,7 @@ Item {
                 visible: root.labelled
                 anchors { left: parent.left; leftMargin: pill.height + 12; verticalCenter: parent.verticalCenter }
                 text: root.osdLabel
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 14
                 font.weight: Font.Medium
                 color: Colors.onSurface
@@ -200,9 +201,9 @@ Item {
                 visible: !root.labelled
                 anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
                 opacity: pill.width > pill.full * 0.6 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Behavior on opacity { NumberAnimation { duration: Style.fast } }
                 text: root.osdMuted ? "Muted" : Math.round(root.osdValue)
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 14
                 font.weight: Font.Medium
                 color: fill.width > pill.width - 44 ? Colors.onPrimary : Colors.onSurface

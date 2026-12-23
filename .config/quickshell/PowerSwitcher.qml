@@ -1,6 +1,7 @@
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Flyout {
     id: root
@@ -82,7 +83,7 @@ Flyout {
 
             width: root.cardWidth - 32
             height: 54
-            radius: 12
+            radius: Style.radiusM
 
             readonly property bool isActive: modelData.id === root.mode
 
@@ -94,7 +95,7 @@ Flyout {
                     ? Colors.surfaceContainerHigh
                     : "transparent"
 
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Style.fast } }
 
             Row {
                 anchors.fill: parent
@@ -106,7 +107,7 @@ Flyout {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.icon
                     font.pixelSize: 18
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     color: isActive ? Colors.primary : Colors.onSurfaceVariant
                 }
 
@@ -120,7 +121,7 @@ Flyout {
                         text: modelData.label
                         elide: Text.ElideRight
                         font.pixelSize: 12
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.weight: isActive ? Font.Medium : Font.Normal
                         color: isActive ? Colors.onSurface : Colors.onSurfaceVariant
                     }
@@ -128,8 +129,8 @@ Flyout {
                         width: parent.width
                         text: modelData.hint
                         elide: Text.ElideRight
-                        font.pixelSize: 10
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: Style.caption
+                        font.family: Style.font
                         color: Colors.outline
                     }
                 }
@@ -138,10 +139,10 @@ Flyout {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "󰄬"
                     font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     color: Colors.primary
                     opacity: isActive ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
+                    Behavior on opacity { NumberAnimation { duration: Style.fast } }
                 }
             }
 
@@ -184,15 +185,15 @@ Flyout {
                     width: 16
                     text: modelData.icon
                     font.pixelSize: 12
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     color: Colors.outline
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 68
                     text: modelData.label
-                    font.pixelSize: 11
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: Style.caption
+                    font.family: Style.font
                     color: Colors.outline
                 }
                 Text {
@@ -200,8 +201,8 @@ Flyout {
                     width: parent.width - 108
                     text: modelData.value
                     elide: Text.ElideRight
-                    font.pixelSize: 11
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: Style.caption
+                    font.family: Style.font
                     color: Colors.onSurfaceVariant
                 }
             }

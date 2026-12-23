@@ -3,11 +3,12 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
 
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     readonly property int rowH: 34
     readonly property int imageRowH: 62
     readonly property int listH: 12 * rowH
@@ -107,7 +108,7 @@ PanelWindow {
         id: panel
         width: parent.width
         height: field.height + root.listH + 3 * root.pad
-        radius: 12
+        radius: Style.radiusM
         color: Qt.alpha(Colors.surfaceContainer, 0.9)
         border.color: Colors.outlineVariant
         border.width: 1
@@ -169,7 +170,7 @@ PanelWindow {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 text: root.results.length
                 font.family: root.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Style.body
                 color: Colors.outline
             }
         }
@@ -207,7 +208,7 @@ PanelWindow {
 
                 width: list.width
                 height: modelData.image ? root.imageRowH : root.rowH
-                radius: 8
+                radius: Style.radiusS
                 color: sel ? Colors.primaryContainer : "transparent"
 
                 Process {

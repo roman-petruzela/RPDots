@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import qs
 
 PanelWindow {
     id: root
@@ -51,7 +52,7 @@ PanelWindow {
             id: fadeOut
             running: false
             to: 0
-            duration: 160
+            duration: Style.fast
             onFinished: {
                 root.shown = false
                 imgA.source = ""
@@ -82,7 +83,7 @@ PanelWindow {
             cache: false
             sourceSize: Qt.size(root.width, root.height)
             opacity: root.frontIsA && source.toString() === root.source.toString() ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+            Behavior on opacity { NumberAnimation { duration: Style.normal; easing.type: Easing.InOutQuad } }
             onStatusChanged: if (status === Image.Ready && !root.frontIsA && source.toString() === root.source.toString()) root.frontIsA = true
         }
 
@@ -94,7 +95,7 @@ PanelWindow {
             cache: false
             sourceSize: Qt.size(root.width, root.height)
             opacity: !root.frontIsA && source.toString() === root.source.toString() ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+            Behavior on opacity { NumberAnimation { duration: Style.normal; easing.type: Easing.InOutQuad } }
             onStatusChanged: if (status === Image.Ready && root.frontIsA && source.toString() === root.source.toString()) root.frontIsA = false
         }
     }

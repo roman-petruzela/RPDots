@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import QtQuick
 import "Colors.js" as Colors
 import "settings"
+import qs
 
 Scope {
     id: outer
@@ -104,7 +105,7 @@ Scope {
         FloatingWindow {
             id: root
 
-            readonly property string fontFamily: "JetBrainsMono Nerd Font"
+            readonly property string fontFamily: Style.font
             readonly property int rowH: 34
             readonly property int maxRows: 12
             readonly property int pad: 12
@@ -123,7 +124,7 @@ Scope {
             maximumSize: Qt.size(540, panel.height)
             onClosed: outer.hide()
 
-            BackgroundEffect.blurRegion: Region { item: panel; radius: 12 }
+            BackgroundEffect.blurRegion: Region { item: panel; radius: Style.radiusM }
 
             function hide() { outer.hide() }
 
@@ -264,7 +265,7 @@ Scope {
                 id: panel
                 width: parent.width
                 height: field.height + root.maxRows * root.rowH + 3 * root.pad
-                radius: 12
+                radius: Style.radiusM
                 color: Qt.alpha(Colors.surfaceContainer, 0.9)
                 border.color: Colors.outlineVariant
                 border.width: 1
@@ -325,7 +326,7 @@ Scope {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         text: root.results.length
                         font.family: root.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Style.body
                         color: Colors.outline
                     }
                 }
@@ -348,7 +349,7 @@ Scope {
 
                         width: list.width
                         height: root.rowH
-                        radius: 8
+                        radius: Style.radiusS
                         color: sel ? Colors.primaryContainer : "transparent"
 
                         IconImage {

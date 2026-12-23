@@ -4,12 +4,13 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
 
     property var entries: []
     property string filter: ""
@@ -85,13 +86,13 @@ PanelWindow {
     NumberAnimation {
         id: openAnim
         target: root; property: "fade"; from: 0; to: 1
-        duration: 200; easing.type: Easing.OutCubic
+        duration: Style.normal; easing.type: Easing.OutCubic
     }
 
     NumberAnimation {
         id: closeAnim
         target: root; property: "fade"; to: 0
-        duration: 140; easing.type: Easing.InQuad
+        duration: Style.fast; easing.type: Easing.InQuad
         onFinished: root.visible = false
     }
 
@@ -354,7 +355,7 @@ PanelWindow {
 
             Behavior on pos {
                 enabled: !root.instantMove && !view.dragging
-                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic }
             }
 
             onCurrentIndexChanged: {
@@ -457,7 +458,7 @@ PanelWindow {
                     ClippingRectangle {
                         id: face
                         anchors.fill: parent
-                        radius: 14
+                        radius: Style.radiusM
                         color: Colors.surfaceContainer
 
                         Text {
@@ -586,7 +587,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (root.currentEntry()?.video ?? false) ? "Video" : "Image"
                     font.family: root.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Style.body
                     color: Colors.onSurfaceVariant
                 }
 
@@ -594,7 +595,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (view.currentIndex + 1) + " / " + shown.count
                     font.family: root.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Style.body
                     color: Colors.onSurfaceVariant
                 }
             }
@@ -640,14 +641,14 @@ PanelWindow {
                     Text {
                         text: modelData[0]
                         font.family: root.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Style.body
                         font.weight: Font.Medium
                         color: Colors.onSurface
                     }
                     Text {
                         text: modelData[1]
                         font.family: root.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Style.body
                         color: Colors.onSurfaceVariant
                     }
                 }
@@ -658,7 +659,7 @@ PanelWindow {
     ClippingRectangle {
         id: launch
         visible: false
-        radius: 14
+        radius: Style.radiusM
         color: "transparent"
         x: stage.cx - stage.cardW / 2
         y: stage.cy - stage.cardH / 2
@@ -676,16 +677,16 @@ PanelWindow {
     SequentialAnimation {
         id: zoomAnim
         ParallelAnimation {
-            NumberAnimation { target: stage; property: "opacity"; to: 0; duration: 140 }
-            NumberAnimation { target: launch; property: "x"; from: stage.cx - stage.cardW / 2; to: 0; duration: 260; easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "y"; from: stage.cy - stage.cardH / 2; to: 0; duration: 260; easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "width"; from: stage.cardW; to: root.width; duration: 260; easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "height"; from: stage.cardH; to: root.height; duration: 260; easing.type: Easing.OutQuart }
-            NumberAnimation { target: launch; property: "radius"; from: 14; to: 0; duration: 260 }
+            NumberAnimation { target: stage; property: "opacity"; to: 0; duration: Style.ms(140) }
+            NumberAnimation { target: launch; property: "x"; from: stage.cx - stage.cardW / 2; to: 0; duration: Style.ms(260); easing.type: Easing.OutQuart }
+            NumberAnimation { target: launch; property: "y"; from: stage.cy - stage.cardH / 2; to: 0; duration: Style.ms(260); easing.type: Easing.OutQuart }
+            NumberAnimation { target: launch; property: "width"; from: stage.cardW; to: root.width; duration: Style.ms(260); easing.type: Easing.OutQuart }
+            NumberAnimation { target: launch; property: "height"; from: stage.cardH; to: root.height; duration: Style.ms(260); easing.type: Easing.OutQuart }
+            NumberAnimation { target: launch; property: "radius"; from: 14; to: 0; duration: Style.ms(260) }
         }
         ParallelAnimation {
-            NumberAnimation { target: launch; property: "opacity"; from: 1; to: 0; duration: 180; easing.type: Easing.InQuad }
-            NumberAnimation { target: root; property: "fade"; to: 0; duration: 180; easing.type: Easing.InQuad }
+            NumberAnimation { target: launch; property: "opacity"; from: 1; to: 0; duration: Style.ms(180); easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "fade"; to: 0; duration: Style.ms(180); easing.type: Easing.InQuad }
         }
         ScriptAction {
             script: {

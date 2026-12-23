@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import qs
 
 PanelWindow {
     id: win
@@ -62,7 +63,7 @@ PanelWindow {
                     id: slide
                     x: win.pos.endsWith("left") ? -24 : 24
                     Component.onCompleted: x = 0
-                    Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    Behavior on x { NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic } }
                 }
             }
         }

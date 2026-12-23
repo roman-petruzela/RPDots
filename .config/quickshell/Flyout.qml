@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
@@ -96,7 +97,7 @@ PanelWindow {
                 visible: text !== ""
                 font.pixelSize: 12
                 font.weight: Font.Medium
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 color: Colors.onSurfaceVariant
                 bottomPadding: 6
             }

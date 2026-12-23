@@ -3,13 +3,14 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
 
     required property var niri
 
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     readonly property int cardW: 212
     readonly property int screenH: Math.round(cardW * 9 / 16)
     readonly property int cardH: screenH + 46
@@ -108,7 +109,7 @@ PanelWindow {
         id: panel
         width: grid.width - root.gap + 36 + (root.overflow ? 12 : 0)
         height: grid.height - root.gap + 36 + (root.overflow ? 16 : 0)
-        radius: 22
+        radius: Style.radiusXL
         color: Qt.alpha(Colors.surfaceContainer, 0.78)
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
         border.width: 1
@@ -165,7 +166,7 @@ PanelWindow {
                     id: scr
                     width: root.cardW
                     height: root.screenH
-                    radius: 12
+                    radius: Style.radiusM
                     color: Colors.surface
 
                     Image {
@@ -189,7 +190,7 @@ PanelWindow {
                         anchors { left: parent.left; top: parent.top; margins: 6 }
                         text: card.modelData.output
                         font.family: root.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Style.caption
                         color: Colors.onSurfaceVariant
                     }
                 }
@@ -266,7 +267,7 @@ PanelWindow {
             anchors { right: parent.right; bottom: parent.bottom; rightMargin: 20; bottomMargin: 10 }
             text: (root.selected + 1) + " / " + root.items.length
             font.family: root.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }
     }

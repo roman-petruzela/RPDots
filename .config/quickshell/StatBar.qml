@@ -1,5 +1,6 @@
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Item {
     property string label:    ""
@@ -19,7 +20,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: label
             font.pixelSize: 12
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             color: Colors.onSurfaceVariant
         }
 
@@ -29,8 +30,8 @@ Item {
             text: detail
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignRight
-            font.pixelSize: 10
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Style.caption
+            font.family: Style.font
             color: Colors.outline
         }
 
@@ -50,8 +51,8 @@ Item {
                     height: parent.height
                     radius: 2
                     color: barColor
-                    Behavior on width { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: 300 } }
+                    Behavior on width { NumberAnimation { duration: Style.ms(500); easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: Style.slow } }
                 }
             }
         }
@@ -62,7 +63,7 @@ Item {
             text: Math.round(value) + " %"
             font.pixelSize: 12
             font.weight: Font.Medium
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             color: Colors.onSurface
             horizontalAlignment: Text.AlignRight
         }

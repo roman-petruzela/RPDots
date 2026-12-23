@@ -1,5 +1,6 @@
 import QtQuick
 import QtMultimedia
+import qs
 
 Item {
     id: root
@@ -15,6 +16,6 @@ Item {
         autoPlay: true
         fillMode: VideoOutput.PreserveAspectCrop
         opacity: position > 0 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 250 } }
+        Behavior on opacity { NumberAnimation { duration: Style.normal } }
     }
 }

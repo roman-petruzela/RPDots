@@ -1,6 +1,7 @@
 import Quickshell.Io
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Item {
     implicitWidth: 340
@@ -151,15 +152,15 @@ Item {
 
             Text {
                 text: "󰅐 " + uptime
-                font.pixelSize: 10
-                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: Style.caption
+                font.family: Style.font
                 color: Colors.outline
             }
             Item { width: parent.width - 210; height: 1 }
             Text {
                 text: "load " + loadAvg
-                font.pixelSize: 10
-                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: Style.caption
+                font.family: Style.font
                 color: Colors.outline
             }
         }

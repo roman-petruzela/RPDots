@@ -1,5 +1,6 @@
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Item {
     implicitWidth: 340
@@ -59,7 +60,7 @@ Item {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: monthNames[viewMonth] + " " + viewYear
-            font.pixelSize: 13
+            font.pixelSize: Style.body
             font.weight: Font.Medium
             color: Colors.onSurface
         }
@@ -72,14 +73,14 @@ Item {
             Rectangle {
                 width: 24; height: 24; radius: 6
                 color: prevHover.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
                 Text { anchors.centerIn: parent; text: "‹"; font.pixelSize: 15; color: Colors.onSurfaceVariant }
                 MouseArea { id: prevHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: prevMonth() }
             }
             Rectangle {
                 width: 24; height: 24; radius: 6
                 color: nextHover.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                Behavior on color { ColorAnimation { duration: 100 } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
                 Text { anchors.centerIn: parent; text: "›"; font.pixelSize: 15; color: Colors.onSurfaceVariant }
                 MouseArea { id: nextHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: nextMonth() }
             }
@@ -97,7 +98,7 @@ Item {
             Text {
                 width: parent.width / 7
                 text: modelData
-                font.pixelSize: 11
+                font.pixelSize: Style.caption
                 font.weight: Font.Medium
                 color: Colors.outline
                 horizontalAlignment: Text.AlignHCenter

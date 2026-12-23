@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import "Colors.js" as Colors
 import "settings"
+import qs
 
 PanelWindow {
     id: root
@@ -67,7 +68,7 @@ PanelWindow {
         anchors.centerIn: parent
         width: 440
         height: col.implicitHeight + 56
-        radius: 22
+        radius: Style.radiusXL
         color: Qt.alpha(Colors.surfaceContainer, 0.96)
         border.width: 1
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
@@ -83,7 +84,7 @@ PanelWindow {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.current?.source === "network" ? "󰖩" : "󰂯"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 32
                 color: Colors.primary
             }
