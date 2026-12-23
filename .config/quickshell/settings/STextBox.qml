@@ -1,5 +1,6 @@
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Rectangle {
     id: tb
@@ -15,7 +16,7 @@ Rectangle {
 
     width: 240
     height: 34
-    radius: 10
+    radius: Style.radiusS
     color: Colors.surfaceContainerHighest
     border.width: 1
     border.color: input.activeFocus ? Colors.primary : Colors.outlineVariant
@@ -28,7 +29,7 @@ Rectangle {
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         text: tb.icon
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Style.font
         font.pixelSize: 14
         color: Colors.onSurfaceVariant
     }
@@ -42,7 +43,7 @@ Rectangle {
         }
         text: tb.value
         echoMode: tb.password ? TextInput.Password : TextInput.Normal
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Style.font
         font.pixelSize: 12
         color: Colors.onSurface
         selectionColor: Qt.alpha(Colors.primary, 0.4)

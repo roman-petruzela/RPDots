@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -213,7 +214,7 @@ Item {
                         y: preview.oy + ((dragged ? page.dragY : modelData.y) - page.bounds.y) * preview.k
                         width: modelData.width * preview.k
                         height: modelData.height * preview.k
-                        radius: 8
+                        radius: Style.radiusS
                         color: isSel ? Qt.alpha(Colors.primary, 0.28) : Qt.alpha(Colors.surfaceContainerHighest, 0.9)
                         border.width: isSel ? 2 : 1
                         border.color: isSel ? Colors.primary : Colors.outlineVariant

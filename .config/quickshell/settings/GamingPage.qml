@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -55,7 +56,7 @@ Item {
                     id: pad
                     anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
                     text: "󰊴"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 32
                     color: page.g?.gamemode ? Colors.accent2 : Colors.onSurfaceVariant
                 }

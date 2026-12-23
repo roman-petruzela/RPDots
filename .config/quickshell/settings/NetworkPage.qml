@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -206,7 +207,7 @@ Item {
                     text: page.info?.airplane ? "󰀝"
                         : !page.primary ? "󰤮"
                         : page.primary.type === "wifi" ? "󰤨" : "󰈀"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 32
                     color: page.primary ? Colors.accent2 : Colors.onSurfaceVariant
                 }
@@ -342,7 +343,7 @@ Item {
                     readonly property bool asking: page.askPassword === modelData.ssid
                     width: col.width
                     height: asking ? 96 : 48
-                    radius: 12
+                    radius: Style.radiusM
                     color: modelData.active ? Qt.alpha(Colors.accent2, 0.14)
                         : nwHover.hovered || asking ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
                     HoverHandler { id: nwHover }
@@ -357,7 +358,7 @@ Item {
                             width: 20
                             horizontalAlignment: Text.AlignHCenter
                             text: page.signalIcon(nw.modelData.signal)
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Style.font
                             font.pixelSize: 16
                             color: nw.modelData.active ? Colors.accent2 : Colors.onSurfaceVariant
                         }
@@ -381,7 +382,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 14
                                 text: nw.modelData.secured ? "󰌾" : ""
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Style.font
                                 font.pixelSize: 12
                                 color: Colors.onSurfaceVariant
                             }

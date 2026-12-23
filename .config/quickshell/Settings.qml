@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import "Colors.js" as Colors
 import "settings"
+import qs
 
 Scope {
     id: outer
@@ -274,7 +275,7 @@ Scope {
         FloatingWindow {
             id: root
 
-            readonly property string fontFamily: "JetBrainsMono Nerd Font"
+            readonly property string fontFamily: Style.font
             readonly property string bin: Quickshell.env("HOME") + "/.local/bin/"
 
             title: "RPSettings"
@@ -285,7 +286,7 @@ Scope {
             color: "transparent"
             onClosed: outer.hide()
 
-            BackgroundEffect.blurRegion: Region { item: bg; radius: 16 }
+            BackgroundEffect.blurRegion: Region { item: bg; radius: Style.radiusL }
 
             property var settings: ({})
             property var modules: []
@@ -734,17 +735,17 @@ Scope {
                                             leftPadding: 12; topPadding: 0; bottomPadding: 6
                                             text: modelData.group
                                             color: Colors.outline
-                                            font.pixelSize: 10
+                                            font.pixelSize: Style.caption
                                         }
                                     }
 
                                     Rectangle {
                                         width: parent.width
                                         height: 36
-                                        radius: 10
+                                        radius: Style.radiusS
                                         color: sel ? Qt.alpha(Colors.primary, 0.18)
                                             : navHover.hovered ? Qt.alpha(Colors.onSurface, 0.05) : "transparent"
-                                        Behavior on color { ColorAnimation { duration: 120 } }
+                                        Behavior on color { ColorAnimation { duration: Style.fast } }
                                         HoverHandler { id: navHover }
 
                                         Text {
@@ -762,7 +763,7 @@ Scope {
                                             text: modelData.label
                                             elide: Text.ElideRight
                                             font.family: root.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Style.body
                                             font.weight: sel ? Font.Medium : Font.Normal
                                             color: sel ? Colors.onSurface : Colors.onSurfaceVariant
                                         }
@@ -892,7 +893,7 @@ Scope {
                     anchors { bottom: parent.bottom; horizontalCenter: contentArea.horizontalCenter; bottomMargin: 18 }
                     width: Math.min(contentArea.width, errText.implicitWidth + 32)
                     height: errText.implicitHeight + 18
-                    radius: 10
+                    radius: Style.radiusS
                     color: Qt.alpha(root.errorIsInfo ? Colors.primary : Colors.errorColor, 0.18)
                     border.width: 1
                     border.color: Qt.alpha(root.errorIsInfo ? Colors.primary : Colors.errorColor, 0.6)

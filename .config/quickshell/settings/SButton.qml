@@ -1,5 +1,6 @@
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Rectangle {
     id: btn
@@ -9,18 +10,32 @@ Rectangle {
     property bool danger: false
     property bool flat: false
     signal clicked()
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: text !== "" ? text : icon
+    Accessible.onPressAction: if (!busy) clicked()
+    Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { if (!busy) clicked() } }
+    Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { if (!busy) clicked() } }
+    Keys.onEnterPressed: e => { if (!e.isAutoRepeat) { if (!busy) clicked() } }
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: "transparent"
+        border.width: btn.activeFocus ? 2 : 0
+        border.color: Colors.onSurface
+    }
 
     readonly property color accent: danger ? Colors.errorColor : Colors.primary
 
     width: text === "" && icon !== "" ? height : btnRow.width + 28
     height: 34
-    radius: 10
+    radius: Style.radiusS
     color: flat && !btnHover.hovered ? "transparent"
         : Qt.alpha(accent, btnHover.hovered ? 0.22 : 0.12)
     border.width: flat ? 0 : 1
     border.color: Qt.alpha(accent, 0.45)
     opacity: busy ? 0.55 : 1
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Style.fast } }
     HoverHandler { id: btnHover }
 
     Row {
@@ -34,7 +49,7 @@ Rectangle {
             height: parent.height
             verticalAlignment: Text.AlignVCenter
             text: btn.icon
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             font.pixelSize: 14
             color: btn.accent
         }
@@ -42,7 +57,7 @@ Rectangle {
             visible: btn.text !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: btn.text
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             font.pixelSize: 12
             color: Colors.onSurface
         }

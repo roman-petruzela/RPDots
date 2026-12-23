@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: row
@@ -16,9 +17,9 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Style.radiusM
         color: hover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Style.fast } }
     }
     HoverHandler { id: hover }
 
@@ -29,7 +30,7 @@ Item {
         width: 20
         horizontalAlignment: Text.AlignHCenter
         text: row.icon
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Style.font
         font.pixelSize: 16
         color: Colors.onSurfaceVariant
     }

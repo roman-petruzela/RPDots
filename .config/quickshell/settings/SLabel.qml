@@ -1,8 +1,9 @@
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Text {
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 13
+    font.family: Style.font
+    font.pixelSize: Style.body
     color: Colors.onSurface
 }

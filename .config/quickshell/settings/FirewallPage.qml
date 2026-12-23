@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -73,14 +74,14 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.pixelSize: 12
                         color: Colors.onSurface
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰅖"
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.pixelSize: 12
                         color: xHover.hovered ? Colors.errorColor : Colors.onSurfaceVariant
                         HoverHandler { id: xHover; cursorShape: Qt.PointingHandCursor }
@@ -122,7 +123,7 @@ Item {
                     width: 40
                     horizontalAlignment: Text.AlignHCenter
                     text: page.status === "ok" ? "󰒃" : page.status === "panic" ? "󰦞" : "󰒄"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 34
                     color: page.status === "ok" ? Colors.accent2
                         : page.status === "loading" ? Colors.onSurfaceVariant : Colors.errorColor

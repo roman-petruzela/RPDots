@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 ComboBox {
     id: dd
@@ -14,11 +15,11 @@ ComboBox {
     model: options.map((o, i) => labels[i] ?? o)
     currentIndex: options.indexOf(current)
     onActivated: i => dd.picked(options[i])
-    font.family: "JetBrainsMono Nerd Font"
+    font.family: Style.font
     font.pixelSize: 12
 
     background: Rectangle {
-        radius: 10
+        radius: Style.radiusS
         color: dd.hovered ? Qt.alpha(Colors.onSurface, 0.08) : Colors.surfaceContainerHighest
         border.width: 1
         border.color: dd.popup.visible ? Colors.primary : Colors.outlineVariant
@@ -36,7 +37,7 @@ ComboBox {
         x: dd.width - width - 12
         anchors.verticalCenter: parent.verticalCenter
         text: dd.popup.visible ? "󰅃" : "󰅀"
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Style.font
         font.pixelSize: 14
         color: Colors.onSurfaceVariant
     }
@@ -55,7 +56,7 @@ ComboBox {
             elide: Text.ElideRight
         }
         background: Rectangle {
-            radius: 8
+            radius: Style.radiusS
             color: ddItem.highlighted ? Qt.alpha(Colors.primary, 0.18) : "transparent"
         }
     }
@@ -73,7 +74,7 @@ ComboBox {
             ScrollIndicator.vertical: ScrollIndicator {}
         }
         background: Rectangle {
-            radius: 12
+            radius: Style.radiusM
             color: Colors.surfaceContainerHigh
             border.width: 1
             border.color: Colors.outlineVariant

@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -130,7 +131,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: card.icon
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Style.iconFont
                 font.pixelSize: 16
                 color: Colors.accent2
             }
@@ -171,7 +172,7 @@ Item {
                     id: logo
                     anchors { left: parent.left; leftMargin: 26; verticalCenter: parent.verticalCenter }
                     text: ""
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 52
                     color: Colors.primary
                 }

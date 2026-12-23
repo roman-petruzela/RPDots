@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -126,7 +127,7 @@ Item {
         signal clicked()
         width: kbRow.width + 16
         height: 28
-        radius: 8
+        radius: Style.radiusS
         color: active ? Qt.alpha(Colors.primary, 0.25) : kbHover.hovered ? Qt.alpha(Colors.onSurface, 0.08) : Colors.surfaceContainerHighest
         border.width: 1
         border.color: active ? Colors.primary : Colors.outlineVariant
@@ -144,8 +145,8 @@ Item {
                     required property var modelData
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData === "Mod" || modelData === "Super" ? "󰘳 Super" : modelData
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
+                    font.family: Style.font
+                    font.pixelSize: Style.caption
                     font.weight: Font.Medium
                     color: kb.active ? Colors.primary : Colors.onSurface
                 }
@@ -255,7 +256,7 @@ Item {
                             required property var modelData
                             width: grp.width
                             height: 44
-                            radius: 10
+                            radius: Style.radiusS
                             color: brHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
                             HoverHandler { id: brHover }
 

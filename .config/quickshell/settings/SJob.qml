@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Rectangle {
     id: job
@@ -28,9 +29,9 @@ Rectangle {
     clip: true
 
     property real slide: open ? 1 : 0
-    Behavior on slide { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on slide { NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic } }
     height: minimized ? header.height : fullHeight
-    Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on height { NumberAnimation { duration: Style.normal; easing.type: Easing.OutCubic } }
     y: parent.height - height * slide
     visible: slide > 0
     readonly property real occupied: height * slide
@@ -38,7 +39,7 @@ Rectangle {
     Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: parent.height + radius
-        radius: 16
+        radius: Style.radiusL
         color: "transparent"
         border.width: 1
         border.color: Qt.alpha(Colors.outlineVariant, 0.8)
@@ -155,7 +156,7 @@ Rectangle {
             width: 16
             horizontalAlignment: Text.AlignHCenter
             text: job.exitCode === 0 ? "󰄬" : "󰅖"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             font.pixelSize: 16
             color: job.exitCode === 0 ? Colors.accent2 : Colors.errorColor
         }

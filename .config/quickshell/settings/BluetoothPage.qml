@@ -3,6 +3,7 @@ import Quickshell.Bluetooth
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -48,10 +49,10 @@ Item {
                                      || dev.state === BluetoothDeviceState.Disconnecting
         width: parent ? parent.width : 0
         height: 56
-        radius: 12
+        radius: Style.radiusM
         color: dev.connected ? Qt.alpha(Colors.accent2, 0.14)
             : drHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Style.fast } }
         HoverHandler { id: drHover }
         property bool wantTrust: false
         Connections {
@@ -65,7 +66,7 @@ Item {
             width: 20
             horizontalAlignment: Text.AlignHCenter
             text: page.deviceIcon(dr.dev)
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             font.pixelSize: 18
             color: dr.dev.connected ? Colors.accent2 : Colors.onSurfaceVariant
         }
@@ -153,7 +154,7 @@ Item {
                     width: 40
                     horizontalAlignment: Text.AlignHCenter
                     text: page.adapter?.enabled ? "󰂯" : "󰂲"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     font.pixelSize: 32
                     color: page.adapter?.enabled ? Colors.accent2 : Colors.onSurfaceVariant
                 }

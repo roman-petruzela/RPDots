@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -74,10 +75,10 @@ Item {
         property bool isInput: false
         width: parent ? parent.width : 0
         height: 48
-        radius: 12
+        radius: Style.radiusM
         color: dev.default ? Qt.alpha(Colors.accent2, 0.14)
             : drHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Style.fast } }
         HoverHandler { id: drHover }
 
         Text {
@@ -86,7 +87,7 @@ Item {
             width: 20
             horizontalAlignment: Text.AlignHCenter
             text: page.deviceIcon(dr.dev.description)
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Style.font
             font.pixelSize: 16
             color: dr.dev.default ? Colors.accent2 : Colors.onSurfaceVariant
         }
@@ -109,15 +110,15 @@ Item {
                     id: vText
                     anchors.centerIn: parent
                     text: "virtual"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.family: Style.font
+                    font.pixelSize: Style.caption
                     color: Colors.tertiary
                 }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: dr.dev.default ? "󰄬" : ""
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 16
                 color: Colors.accent2
                 width: 16
@@ -161,7 +162,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: page.st?.muted ? "󰝟" : (page.st?.volume ?? 0) > 50 ? "󰕾" : "󰖀"
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.pixelSize: 22
                         color: page.st?.muted ? Colors.errorColor : Colors.primary
                     }

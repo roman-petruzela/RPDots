@@ -1,5 +1,6 @@
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: sl
@@ -16,6 +17,20 @@ Item {
     signal moved(real value)
 
     width: 280; height: 26
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Slider
+    Accessible.name: label(live)
+    function nudge(d) { moved(Number(Math.max(from, Math.min(to, value + d * step)).toFixed(Math.max(decimals, 2)))) }
+    Keys.onLeftPressed: nudge(-1)
+    Keys.onRightPressed: nudge(1)
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -4
+        radius: Style.radiusS
+        color: "transparent"
+        border.width: sl.activeFocus ? 2 : 0
+        border.color: Colors.onSurface
+    }
     onValueChanged: if (!dragging) live = value
 
     function at(x) {
@@ -54,7 +69,7 @@ Item {
             border.width: 3
             border.color: Colors.surfaceContainer
             scale: sl.dragging ? 1.15 : 1
-            Behavior on scale { NumberAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: Style.fast } }
         }
         MouseArea {
             anchors.fill: parent
@@ -75,7 +90,7 @@ Item {
         width: 62
         horizontalAlignment: Text.AlignRight
         text: sl.label(sl.live)
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Style.font
         font.pixelSize: 12
         color: Colors.onSurfaceVariant
     }

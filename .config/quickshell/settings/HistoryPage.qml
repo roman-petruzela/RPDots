@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -151,7 +152,7 @@ Item {
             required property var modelData
             width: notifList.width - 12
             height: Math.max(58, nCol.implicitHeight + 20)
-            radius: 12
+            radius: Style.radiusM
             color: nrHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : Qt.alpha(Colors.surfaceContainerHigh, 0.35)
             border.width: nr.modelData.urgency === 2 ? 1 : 0
             border.color: Colors.errorColor
@@ -219,7 +220,7 @@ Item {
             required property var modelData
             width: clipList.width - 12
             height: modelData.image ? 84 : Math.min(76, Math.max(46, cText.implicitHeight + 20))
-            radius: 12
+            radius: Style.radiusM
             color: crHover.hovered ? Qt.alpha(Colors.primary, 0.1) : Qt.alpha(Colors.surfaceContainerHigh, 0.35)
             HoverHandler { id: crHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: { page.hist(["clip-copy", cr.modelData.id]); page.host.showInfo("Copied to the clipboard") } }
@@ -279,7 +280,7 @@ Item {
             required property var modelData
             width: shellList.width - 12
             height: Math.max(38, sText.implicitHeight + 16)
-            radius: 10
+            radius: Style.radiusS
             color: srHover.hovered ? Qt.alpha(Colors.primary, 0.1) : "transparent"
             HoverHandler { id: srHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Quickshell.execDetached(["wl-copy", sr.modelData.command]) }

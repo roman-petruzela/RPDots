@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 
 Item {
     id: w
@@ -17,7 +18,7 @@ Item {
         id: anim
         target: w.flick
         property: "contentY"
-        duration: 220
+        duration: Style.normal
         easing.type: Easing.OutCubic
     }
 

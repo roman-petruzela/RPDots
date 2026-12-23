@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -125,7 +126,7 @@ Item {
             readonly property bool open: page.expanded === modelData.id && !page.adding
             width: appList.width - 12
             height: 50 + (open ? detail.implicitHeight + 12 : 0)
-            radius: 12
+            radius: Style.radiusM
             color: open ? Qt.alpha(Colors.surfaceContainerHigh, 0.6) : arHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
             HoverHandler { id: arHover }
 
@@ -159,7 +160,7 @@ Item {
                             id: tagT
                             anchors.centerIn: parent
                             text: ar.modelData.hidden ? "hidden" : "flatpak"
-                            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10
+                            font.family: Style.font; font.pixelSize: Style.caption
                             color: Colors.accent2
                         }
                     }

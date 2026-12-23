@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: page
@@ -247,7 +248,7 @@ Item {
 
             width: list.width - 12
             height: head.height + (open ? detailCol.implicitHeight + 16 : 0)
-            radius: 12
+            radius: Style.radiusM
             color: open ? Qt.alpha(Colors.surfaceContainerHigh, 0.6)
                 : rowHover.hovered ? Qt.alpha(Colors.onSurface, 0.04) : "transparent"
             HoverHandler { id: rowHover }
@@ -295,14 +296,14 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: tagText.implicitWidth + 14
                             height: 20
-                            radius: 10
+                            radius: Style.radiusS
                             color: Qt.alpha(modelData === "orphan" ? Colors.tertiary : Colors.accent2, 0.14)
                             Text {
                                 id: tagText
                                 anchors.centerIn: parent
                                 text: modelData
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 10
+                                font.family: Style.font
+                                font.pixelSize: Style.caption
                                 color: modelData === "orphan" ? Colors.tertiary : Colors.accent2
                             }
                         }
@@ -325,7 +326,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: pkgRow.open ? "󰅃" : "󰅀"
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         font.pixelSize: 14
                         color: Colors.onSurfaceVariant
                     }
