@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
+version=${1:-full}
 
 fails=0
 ok() { printf '  ok    %s\n' "$1"; }
@@ -40,6 +41,7 @@ while IFS= read -r f; do
 done < <(find "$HOME/.config/quickshell" -name '*.qml')
 check "quickshell QML parses" test $qml_errors -eq 0
 
+if [[ $version == full ]]; then
 check "greeter files installed" test -f /usr/share/rp-greeter/greeter/lock/LockContent.qml
 check "greeter niri.kdl valid" niri validate -c /usr/share/rp-greeter/niri.kdl
 check "greeter keyboard follows settings" grep -q 'layout "us"' /usr/share/rp-greeter/niri.kdl
@@ -47,6 +49,11 @@ check "greetd enabled" test -L /etc/systemd/system/display-manager.service
 check "greeter sync runs without password" sudo -n rp-lightdm-sync-apply
 check "polkit rule installed" sudo -n test -f /etc/polkit-1/rules.d/49-rp-pacman.rules
 check "rp-power helper installed" test -x /usr/local/bin/rp-power-apply
+else
+check "no greeter" test ! -e /usr/share/rp-greeter
+check "no rp-power helper" test ! -e /usr/local/bin/rp-power-apply
+check "no extra apps" bash -c '! pacman -Qq neovim btop tokenusage 2>/dev/null | grep -q .'
+fi
 
 echo
 if [[ $fails -eq 0 ]]; then echo ":: All checks passed"; else echo ":: $fails check(s) failed"; fi

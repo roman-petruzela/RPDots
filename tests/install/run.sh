@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Fresh-install test: ./install.sh full --yes in a clean Arch container, then verify.sh.
-#   tests/install/run.sh            run the test
+# Fresh-install test in a clean Arch container, then verify.sh.
+#   tests/install/run.sh            full install from a checkout
+#   tests/install/run.sh minimal    minimal install through the piped one-liner
 #   tests/install/run.sh --shell    open a shell in the container afterwards
 #   tests/install/run.sh --keep     save the installed container as rpdots-install-test:done
 set -euo pipefail
@@ -20,6 +21,8 @@ cp "$REPO/tests/install/Containerfile" "$CTX/"
 
 cmd='cd ~/dotfiles && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm test
 ./install.sh full --yes </dev/null && ./tests/install/verify.sh'
+[[ "${1:-}" == minimal ]] && { shift; cmd='cd ~/dotfiles && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm test
+cd ~ && mv dotfiles src && cat src/install.sh | RPDOTS_REPO=file://$HOME/src bash -s -- minimal --yes && ~/dotfiles/tests/install/verify.sh minimal'; }
 [[ "${1:-}" == --shell ]] && cmd+='; exec bash'
 
 tty=(-i); [[ -t 0 ]] && tty+=(-t)
