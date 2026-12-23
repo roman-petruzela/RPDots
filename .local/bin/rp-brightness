@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# up | down | set N | status | list | max OUTPUT N
+set -uo pipefail
+
+store="$HOME/.config/niri-rice/brightness.json"
+run="${XDG_RUNTIME_DIR:-/tmp}/rp-brightness"
+mkdir -p "${store%/*}"
+
+get() { jq -r "$1 // empty" "$store" 2>/dev/null; }
+put() {
+    local cur
+    cur=$(cat "$store" 2>/dev/null)
+    jq "$@" <<<"${cur:-{\}}" >"$store.tmp" && mv "$store.tmp" "$store"
+}
+clamp() { local v=$(($1)); ((v < $2)) && v=$2; ((v > 100)) && v=100; echo "$v"; }
+
+internal=""
+declare -A bus=()
+for c in /sys/class/drm/card*-*; do
+    [[ $(cat "$c/status" 2>/dev/null) == connected ]] || continue
+    name=${c##*/}
+    name=${name#card*-}
+    if [[ $name == eDP* || $name == LVDS* ]]; then
+        compgen -G '/sys/class/backlight/*' >/dev/null && internal=$name
+    elif command -v ddcutil >/dev/null && b=$(readlink -e "$c/ddc"); then
+        bus[$name]=${b##*i2c-}
+    fi
+done
+
+max_of() { local m; m=$(get ".max[\"$1\"]"); echo "${m:-100}"; }
+scaled() { echo $((($1 * $(max_of "$2") + 50) / 100)); }
+hw() { brightnessctl --class=backlight -m 2>/dev/null | cut -d, -f4 | tr -d %; }
+
+level() {
+    local l h m
+    l=$(get .level)
+    if [[ -n $internal ]]; then
+        h=$(hw)
+        m=$(max_of "$internal")
+        # something else moved the backlight: follow the hardware
+        if [[ -z $l ]] || ((h - $(scaled "$l" "$internal") > 1 || $(scaled "$l" "$internal") - h > 1)); then
+            l=$(clamp "($h * 100 + $m / 2) / $m" 0)
+        fi
+    fi
+    echo "${l:-100}"
+}
+
+# DDC writes are slow: one writer, always ending on the newest level
+ddc_sync() {
+    exec 9>"$run.lock"
+    flock 9
+    local l o
+    l=$(get .level)
+    [[ "$l $(get '.max | tostring')" == "$(cat "$run.done" 2>/dev/null)" ]] && return
+    for o in "${!bus[@]}"; do
+        ddcutil --bus "${bus[$o]}" --noverify setvcp 10 "$(scaled "$l" "$o")" || return
+    done
+    echo "$l $(get '.max | tostring')" >"$run.done"
+}
+
+apply() {
+    put --argjson l "$1" '.level = $l'
+    [[ -n $internal ]] && brightnessctl --class=backlight -q set "$(scaled "$1" "$internal")%"
+    ((${#bus[@]})) && { ddc_sync </dev/null >/dev/null 2>&1 & }
+}
+
+case "${1:-status}" in
+    up) apply "$(clamp "$(level) + 10" 0)" ;;
+    down) apply "$(clamp "$(level) - 10" 0)" ;;
+    set) apply "$(clamp "${2%.*}" 0)" ;;
+    status) [[ -n $internal || ${#bus[@]} -gt 0 ]] && level ;;
+    list)
+        for o in $internal "${!bus[@]}"; do
+            printf '%s %s\n' "$o" "$(max_of "$o")"
+        done | jq -Rn '[inputs | split(" ") | {(.[0]): (.[1] | tonumber)}] | add // {}'
+        ;;
+    max)
+        l=$(level)
+        rm -f "$run.done"
+        put --arg o "$2" --argjson m "$(clamp "$3" 10)" '.max[$o] = $m'
+        apply "$l"
+        ;;
+    *) echo "usage: rp-brightness up|down|set N|status|list|max OUTPUT N" >&2; exit 1 ;;
+esac
