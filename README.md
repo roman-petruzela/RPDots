@@ -33,13 +33,11 @@
 ## Install
 
 ```bash
-git clone https://github.com/roman-petruzela/RPDots ~/dotfiles
-cd ~/dotfiles
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/roman-petruzela/RPDots/main/install.sh | bash
 ```
 
-Run it as your normal user and pick **Install everything**. Files it replaces are backed up to
-`~/.cache/niri-rice/deploy-backup/`. Later, `./install.sh update` pulls new changes and keeps your edits.
+Run it as your normal user on Arch or CachyOS and pick **Full**, **Minimal** or **Custom**. Files it replaces
+are backed up to `~/.cache/niri-rice/deploy-backup/`. Update later in Settings, under Updates.
 
 ## Keys
 

@@ -19,7 +19,10 @@ die() { printf '%serror:%s %s\n' "$RED" "$RST" "$*" >&2; exit 1; }
 
 [[ $EUID -ne 0 ]] || die "run as a regular user; the installer calls sudo itself"
 
-DOTFILES="$(cd "$(dirname "$0")" && pwd)"
+# Empty when piped from curl; bootstrap() then clones the repo.
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" && pwd)"
+[[ -n "${BASH_SOURCE[0]:-}" && -f "$DOTFILES/.config/quickshell/shell.qml" ]] || DOTFILES=""
+REPO_URL="${RPDOTS_REPO:-https://github.com/roman-petruzela/RPDots.git}"
 STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/niri-rice"
 
 PKGS=(
@@ -50,7 +53,6 @@ PKGS=(
     wl-clipboard
     cliphist
     grim
-    slurp
     libnotify
     zenity
     playerctl
@@ -62,7 +64,6 @@ PKGS=(
     libpulse
     networkmanager
     rsync
-    stow
     git
 
     zsh
@@ -74,6 +75,7 @@ PKGS=(
     eza
     zoxide
     cava
+    yazi
 
     ttf-jetbrains-mono-nerd
     ttf-nunito
@@ -103,8 +105,8 @@ EXTRAS=(
     gvfs-afc
     atuin
     fnm
-    yazi
     neovim
+    slurp
     btop
     fastfetch
     wlsunset
@@ -141,49 +143,89 @@ in_session() {
     [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v niri >/dev/null && niri msg version >/dev/null 2>&1
 }
 
-WANT_EXTRAS=0 SYS_POLKIT=0 SYS_NETWAIT=0 SYS_POWER=0 SYS_NVFP=0 SYS_LIGHTDM=0 SYS_GREETER=0
-RULE_SRC="$DOTFILES/.local/share/rp-sys/49-rp-pacman.rules"
+WANT_EXTRAS=0 SYS_ZSH=0 SYS_POLKIT=0 SYS_NETWAIT=0 SYS_POWER=0 SYS_NVFP=0 SYS_LIGHTDM=0 SYS_GREETER=0
 RULE_MARK="$STATE_DIR/polkit-rule"
 
-collect_packages() {
-    step "Packages"
-    info "Optional extras (~350 MB): ${EXTRAS[*]}"
-    ask "Install the optional extras?" && WANT_EXTRAS=1
+banner() {
+    printf '%s' "$BOLD$CYN"
+    cat <<'EOF'
+
+      .------------------------.
+     /                          \
+    |                    ##      |
+    |                            |
+    |    ##            ,#'       |
+    |          #,___,#'          |
+     \                          /
+      '------------------------'
+              R P D o t s
+EOF
+    printf '%s%s       niri + quickshell%s\n' "$RST" "$DIM" "$RST"
+}
+
+netwait_applies() {
+    systemctl is-enabled NetworkManager &>/dev/null \
+        && systemctl is-enabled systemd-networkd-wait-online &>/dev/null
+}
+
+nvfp_applies() { pacman -Qi nvidia-utils &>/dev/null && command -v flatpak >/dev/null; }
+
+# Sets the SYS_* and WANT_EXTRAS choices for full, minimal or custom.
+choose() {
+    case "$1" in
+        full)
+            WANT_EXTRAS=1 SYS_ZSH=1 SYS_POLKIT=1 SYS_POWER=1 SYS_GREETER=1
+            if netwait_applies; then SYS_NETWAIT=1; fi
+            if nvfp_applies; then SYS_NVFP=1; fi
+            ;;
+        minimal) SYS_ZSH=1 ;;
+        custom)
+            step "Custom"
+            if ask "Extra apps (btop, neovim, fastfetch, night light, OCR, Claude usage...)?" y; then WANT_EXTRAS=1; fi
+            if ask "Make zsh your login shell?" y; then SYS_ZSH=1; fi
+            if ask "Ask for the password once per system update, not once per package?" y; then SYS_POLKIT=1; fi
+            if ask "Power profiles (CPU, GPU and animations, switched on AC plug)?" y; then SYS_POWER=1; fi
+            if ask "RPRice login screen? It replaces your display manager with greetd"; then SYS_GREETER=1; fi
+            if netwait_applies && ask "Disable systemd-networkd-wait-online? (can delay boot by 2 minutes)" y; then SYS_NETWAIT=1; fi
+            if nvfp_applies && ask "Keep Flatpak NVIDIA extensions in sync with the driver?" y; then SYS_NVFP=1; fi
+            if (( ! SYS_GREETER )) && pacman -Qi lightdm &>/dev/null \
+                && ask "Apply the theme to the LightDM greeter?" y; then SYS_LIGHTDM=1; fi
+            ;;
+    esac
     return 0
 }
 
-collect_system() {
-    step "System integration"
-    if ask "Ask for the password once per system update, not once per package? (polkit rule)" y; then
-        SYS_POLKIT=1
-    else
-        mkdir -p "$STATE_DIR"; echo skip >"$RULE_MARK"
-    fi
-    if systemctl is-enabled NetworkManager &>/dev/null \
-        && systemctl is-enabled systemd-networkd-wait-online &>/dev/null \
-        && ask "Disable systemd-networkd-wait-online? (NetworkManager is in charge; the wait can delay boot by 2 minutes)" y; then
-        SYS_NETWAIT=1
-    fi
-    ask "Install power profiles (rp-power: CPU, GPU and animation profiles, switched on AC plug)?" y && SYS_POWER=1
-    pacman -Qi nvidia-utils &>/dev/null && command -v flatpak >/dev/null \
-        && ask "Keep Flatpak NVIDIA GL extensions in sync with the driver? (pacman hook)" y && SYS_NVFP=1
-    pacman -Qi lightdm &>/dev/null && ask "Apply the theme to the LightDM greeter?" y && SYS_LIGHTDM=1
-    info "The RPRice login screen replaces the current display manager with greetd"
-    info "Preview: ~/.local/share/rp-greeter/preview.sh, revert: ~/.local/share/rp-greeter/install.sh --revert"
-    ask "Install the RPRice login screen?" && SYS_GREETER=1
-    return 0
+choose_version() {
+    local c
+    printf '\n  %s1%s) Full      %severything: extra apps, login screen, power profiles%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+    printf '  %s2%s) Minimal   %sonly what the desktop needs%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+    printf '  %s3%s) Custom    %sdecide each part%s\n' "$BOLD" "$RST" "$DIM" "$RST"
+    printf '  %sq%s) Quit\n\n' "$BOLD" "$RST"
+    while true; do
+        read -r -p "  Choose [1]: " c || exit 1
+        case "${c:-1}" in
+            1) VERSION=full; return ;;
+            2) VERSION=minimal; return ;;
+            3) VERSION=custom; return ;;
+            q|Q) exit 0 ;;
+            *) warn "Invalid choice" ;;
+        esac
+    done
 }
 
 show_plan() {
     local yn=(no yes)
     step "Summary"
-    info "Packages:           base set, optional extras: ${yn[WANT_EXTRAS]}"
-    info "Configs:            deployed to $HOME (replaced files are backed up)"
-    info "Password once:      ${yn[SYS_POLKIT]}"
-    info "Power profiles:     ${yn[SYS_POWER]}"
-    info "Login screen:       ${yn[SYS_GREETER]}"
-    [[ $SYS_NETWAIT == 1 ]] && info "Disable networkd-wait-online: yes"
-    [[ $SYS_LIGHTDM == 1 ]] && info "LightDM theme:      yes"
+    info "Packages:        desktop, extra apps: ${yn[WANT_EXTRAS]}"
+    info "Configs:         copied to $HOME (replaced files are backed up)"
+    info "zsh as shell:    ${yn[SYS_ZSH]}"
+    info "Password once:   ${yn[SYS_POLKIT]}"
+    info "Power profiles:  ${yn[SYS_POWER]}"
+    info "Login screen:    ${yn[SYS_GREETER]}"
+    (( SYS_GREETER )) && info "  greetd replaces your display manager; revert: sudo ~/.local/share/rp-greeter/install.sh --revert"
+    (( SYS_NETWAIT )) && info "Disable networkd-wait-online: yes"
+    (( SYS_NVFP )) && info "Flatpak NVIDIA sync: yes"
+    (( SYS_LIGHTDM )) && info "LightDM theme:   yes"
     echo
     return 0
 }
@@ -215,8 +257,8 @@ install_packages() {
     fi
     [[ ${#repo[@]} -eq 0 && ${#aur[@]} -eq 0 ]] && info "All packages already installed"
     install_rp_audio
-    install_tokenusage
-    set_shell
+    if [[ $WANT_EXTRAS == 1 ]]; then install_tokenusage; fi
+    if [[ $SYS_ZSH == 1 ]]; then set_shell; fi
     return 0
 }
 
@@ -355,11 +397,6 @@ copy_configs() {
     fi
 }
 
-stow_configs() {
-    step "Linking configs with stow"
-    stow --dir="$DOTFILES" --target="$HOME" --restow .
-}
-
 refresh_system() {
     local name src dst
     for name in rp-power rp-lightdm-sync; do
@@ -411,10 +448,11 @@ post_deploy() {
 }
 
 install_polkit_rule() {
-    local sum; sum="$(sha256sum "$RULE_SRC" | cut -d' ' -f1)"
+    local src="$DOTFILES/.local/share/rp-sys/49-rp-pacman.rules" sum
+    sum="$(sha256sum "$src" | cut -d' ' -f1)"
     [[ "$(cat "$RULE_MARK" 2>/dev/null)" == "$sum" ]] && return 0
     need_sudo
-    if sudo install -Dm644 "$RULE_SRC" /etc/polkit-1/rules.d/49-rp-pacman.rules; then
+    if sudo install -Dm644 "$src" /etc/polkit-1/rules.d/49-rp-pacman.rules; then
         mkdir -p "$STATE_DIR"; echo "$sum" >"$RULE_MARK"
         good "polkit rule installed: one password per update"
     else
@@ -424,7 +462,11 @@ install_polkit_rule() {
 
 run_system() {
     local share="$HOME/.local/share"
-    if [[ $SYS_POLKIT == 1 ]]; then install_polkit_rule; fi
+    if [[ $SYS_POLKIT == 1 ]]; then
+        install_polkit_rule
+    else
+        mkdir -p "$STATE_DIR"; echo skip >"$RULE_MARK"
+    fi
     if [[ $SYS_NETWAIT == 1 ]]; then sudo systemctl disable systemd-networkd-wait-online.service; fi
     if [[ $SYS_POWER == 1 ]]; then
         sudo "$share/rp-power/install.sh" || warn "rp-power installation failed"
@@ -448,9 +490,11 @@ finish() {
     return 0
 }
 
-full_install() {
-    collect_packages
-    collect_system
+run_install() {
+    banner
+    local version="${1:-}"
+    if [[ -z "$version" ]]; then choose_version; version=$VERSION; fi
+    choose "$version"
     show_plan
     ask "Start the installation?" y || exit 0
     STEP_T=4
@@ -461,6 +505,30 @@ full_install() {
     step "Applying system integration"; run_system
     STEP_T=0
     finish
+}
+
+bootstrap() {
+    command -v pacman >/dev/null || die "RPDots needs Arch Linux or a derivative (pacman not found)"
+    local dir tty=0
+    if { : </dev/tty; } 2>/dev/null; then tty=1; fi
+    [[ $tty == 1 || " $* " == *" --yes "* ]] || die "no terminal to ask in; add: full --yes"
+    dir="$(cat "$HOME/.config/niri-rice/dotfiles-path" 2>/dev/null || true)"
+    [[ -n "$dir" && -f "$dir/.config/quickshell/shell.qml" ]] || dir="$HOME/dotfiles"
+    if ! command -v git >/dev/null; then
+        step "Installing git"
+        sudo pacman -Sy --needed --noconfirm git </dev/null
+    fi
+    if [[ ! -e "$dir" ]]; then
+        step "Downloading RPDots to $dir"
+        # Full history (update and prune need it) without the README screenshots.
+        git clone -q --filter=blob:none --no-checkout "$REPO_URL" "$dir"
+        git -C "$dir" sparse-checkout set --no-cone '/*' '!/.github/assets/'
+        git -C "$dir" checkout -q
+    fi
+    [[ -f "$dir/.config/quickshell/shell.qml" ]] \
+        || die "$dir exists and is not RPDots; move it away and run again"
+    if [[ $tty == 1 ]]; then exec "$dir/install.sh" "$@" </dev/tty; fi
+    exec "$dir/install.sh" "$@"
 }
 
 pull_repo() {
@@ -572,51 +640,16 @@ run_update() {
     step "RPDots is up to date ($(git -C "$DOTFILES" log -1 --format='%h %s' 2>/dev/null))"
 }
 
-custom_menu() {
-    local c
-    while true; do
-        printf '\n  %s1%s) Packages only\n  %s2%s) Configs only\n  %s3%s) Configs as stow symlinks\n  %s4%s) System integration only\n  %sb%s) Back\n\n' \
-            "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST" "$BOLD" "$RST"
-        read -r -p "  Choose: " c || exit 0
-        case "$c" in
-            1) collect_packages; need_sudo; install_packages; finish; return ;;
-            2) copy_configs; remember_dotfiles; post_deploy; finish; return ;;
-            3) stow_configs; remember_dotfiles; post_deploy; finish; return ;;
-            4) collect_system; need_sudo; step "Applying system integration"; run_system; finish; return ;;
-            b|B) return ;;
-            *) warn "Invalid choice" ;;
-        esac
-    done
+main() {
+    [[ -n "$DOTFILES" ]] || bootstrap "$@"
+    case "${1:-}" in
+        update) shift; run_update "$@" ;;
+        diff) copy_configs 1 ;;
+        full|minimal|"")
+            [[ "${2:-}" == --yes ]] && ASSUME_YES=1
+            run_install "${1:-}" ;;
+        *) echo "usage: ./install.sh [full|minimal] [--yes]" >&2; exit 2 ;;
+    esac
 }
 
-main_menu() {
-    local c
-    printf '\n%s  RPDots%s  niri + quickshell rice\n%s  %s%s\n' "$BOLD$CYN" "$RST" "$DIM" "$DOTFILES" "$RST"
-    while true; do
-        printf '\n  %s1%s) Install everything     %spackages, configs, system integration (recommended)%s\n' "$BOLD" "$RST" "$DIM" "$RST"
-        printf '  %s2%s) Update                 %spull the repo, merge new configs and keep your edits%s\n' "$BOLD" "$RST" "$DIM" "$RST"
-        printf '  %s3%s) Preview                %swhat would change in $HOME%s\n' "$BOLD" "$RST" "$DIM" "$RST"
-        printf '  %s4%s) Custom                 %sinstall only a part%s\n' "$BOLD" "$RST" "$DIM" "$RST"
-        printf '  %sq%s) Quit\n\n' "$BOLD" "$RST"
-        read -r -p "  Choose [1]: " c || exit 0
-        case "${c:-1}" in
-            1) full_install; return ;;
-            2) run_update; return ;;
-            3) copy_configs 1; return ;;
-            4) custom_menu; return ;;
-            q|Q) exit 0 ;;
-            *) warn "Invalid choice" ;;
-        esac
-    done
-}
-
-case "${1:-}" in
-    update) shift; run_update "$@"; exit 0 ;;
-    diff) copy_configs 1; exit 0 ;;
-    full)
-        [[ "${2:-}" == --yes ]] && ASSUME_YES=1
-        full_install
-        exit 0 ;;
-    "") main_menu ;;
-    *) echo "usage: ./install.sh [update|diff|full [--yes]]" >&2; exit 2 ;;
-esac
+main "$@"; exit
