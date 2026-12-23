@@ -99,7 +99,7 @@ Item {
         }
         DashTile {
             width: grid.cellW
-            icon: "\u{f0594}"
+            icon: root.night ? "\u{f0594}" : "\u{f0599}"
             label: "Night light"
             active: root.night
             busy: root.busyKey === "night"
@@ -107,7 +107,7 @@ Item {
         }
         DashTile {
             width: grid.cellW
-            icon: "\u{f001d}"
+            icon: root.airplane ? "\u{f001d}" : "\u{f001e}"
             label: "Airplane"
             active: root.airplane
             busy: root.busyKey === "air"
@@ -115,7 +115,7 @@ Item {
         }
         DashTile {
             width: grid.cellW
-            icon: "\u{f0176}"
+            icon: root.caffeine && root.caffeine.on ? "\u{f0176}" : "\u{f0faa}"
             label: "Stay awake"
             active: root.caffeine ? root.caffeine.on : false
             onClicked: if (root.caffeine) root.caffeine.toggle()

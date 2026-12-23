@@ -2,6 +2,7 @@ import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Effects
 import "Colors.js" as Colors
+import qs
 
 Item {
     id: root
@@ -104,7 +105,7 @@ Item {
     Rectangle {
         id: card
         anchors.fill: parent
-        radius: 16
+        radius: Style.radiusL
         color: Colors.surfaceContainerHigh
     }
 
@@ -158,14 +159,14 @@ Item {
                     width: parent.width
                     text: root.activePlayer ? (root.activePlayer.trackTitle || "Unknown track") : ""
                     font.pixelSize: 14; font.weight: Font.DemiBold
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Style.font
                     color: Colors.onSurface; elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
                     text: root.activePlayer
                         ? (root.activePlayer.trackArtist || root.activePlayer.identity || "") : ""
-                    font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: Style.caption; font.family: Style.font
                     color: Colors.onSurfaceVariant; elide: Text.ElideRight
                 }
             }
@@ -176,17 +177,20 @@ Item {
                 spacing: 2
 
                 CtrlBtn {
+                    label: "Previous"
                     icon: "\u{f04ae}"
                     enabled: !!root.activePlayer && root.activePlayer.canGoPrevious
                     onClicked: root.activePlayer.previous()
                 }
                 CtrlBtn {
+                    label: "Play or pause"
                     icon: root.playing ? "\u{f03e4}" : "\u{f040a}"
                     main: true
                     enabled: !!root.activePlayer && root.activePlayer.canTogglePlaying
                     onClicked: root.activePlayer.togglePlaying()
                 }
                 CtrlBtn {
+                    label: "Next"
                     icon: "\u{f04ad}"
                     enabled: !!root.activePlayer && root.activePlayer.canGoNext
                     onClicked: root.activePlayer.next()
@@ -218,16 +222,28 @@ Item {
                 id: posLbl
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 text: root.fmtTime(root.trackPos)
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11; font.weight: Font.Medium
+                font.family: Style.font
+                font.pixelSize: Style.caption; font.weight: Font.Medium
                 color: Colors.onPrimary
             }
             Text {
-                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                id: total
+                x: bar.width - width - 12
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.hasLength ? root.fmtTime(root.effectiveLen) : "live"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
-                color: bar.fillWidth > bar.width - implicitWidth - 16 ? Colors.onPrimary : Colors.onSurfaceVariant
+                font.family: Style.font
+                font.pixelSize: Style.caption
+                color: Colors.onSurfaceVariant
+            }
+            Item {
+                width: bar.fillWidth; height: parent.height
+                clip: true
+                Text {
+                    x: total.x; y: total.y
+                    text: total.text
+                    font: total.font
+                    color: Colors.onPrimary
+                }
             }
 
             MouseArea {
@@ -250,21 +266,36 @@ Item {
         id: btn
         property string icon: ""
         property bool main: false
+        property string label: ""
         property bool enabled: true
         signal clicked()
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: if (btn.enabled) btn.clicked()
+        Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { if (btn.enabled) btn.clicked() } }
+        Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { if (btn.enabled) btn.clicked() } }
+        Keys.onEnterPressed: e => { if (!e.isAutoRepeat) { if (btn.enabled) btn.clicked() } }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: btn.activeFocus ? 2 : 0
+            border.color: Colors.onSurface
+        }
 
         width: main ? 40 : 32; height: width; radius: width / 2
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         opacity: enabled ? 1.0 : 0.35
         color: main ? (ma.containsMouse ? Qt.lighter(Colors.primary, 1.08) : Colors.primary)
              : ma.containsMouse && enabled ? Qt.alpha(Colors.onSurface, 0.08) : "transparent"
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Style.fast } }
 
         Text {
             anchors.centerIn: parent
             text: btn.icon
             font.pixelSize: btn.main ? 18 : 16
-            font.family: "JetBrainsMono Nerd Font Propo"
+            font.family: Style.iconFont
             color: btn.main ? Colors.onPrimary : Colors.onSurface
         }
 

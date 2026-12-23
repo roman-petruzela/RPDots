@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import "dash"
 import "Colors.js" as Colors
+import qs
 
 PanelWindow {
     id: root
@@ -64,13 +65,13 @@ PanelWindow {
     property real slideX: 380
 
     Behavior on slideX {
-        NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Style.slow; easing.type: Easing.OutCubic }
     }
 
     property bool closing: false
     Timer {
         id: hideTimer
-        interval: 300
+        interval: Style.slow
         onTriggered: { root.closing = false; root.visible = false; scroll.contentY = 0 }
     }
 
@@ -95,11 +96,11 @@ PanelWindow {
         slideX = 380
         hideTimer.restart()
     }
-    function toggle() { if (root.visible && !root.closing) root.hide(); else root.open() }
+    function toggle() { console.log('DBG toggle vis=' + root.visible + ' closing=' + root.closing); if (root.visible && !root.closing) root.hide(); else root.open() }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: root.hide()
+        onClicked: { console.log('DBG outside click'); root.hide() }
     }
 
     Item {
@@ -126,11 +127,11 @@ PanelWindow {
         }
 
         MouseArea { anchors.fill: parent }
+        Keys.onEscapePressed: root.hide()
 
         Item {
             anchors.fill: parent
             anchors.leftMargin: 1
-            opacity: 1.0 - (slideX / 380) * 0.4
             clip: true
 
             DashHeader {
@@ -170,6 +171,7 @@ PanelWindow {
                         DashSlider {
                             width: parent.width
                             visible: !!root.barData
+                            name: "Volume"
                             icon: !root.barData ? "" : root.barData.muted ? "\u{f075f}"
                                 : root.barData.volume < 34 ? "\u{f057f}" : root.barData.volume < 67 ? "\u{f0580}" : "\u{f057e}"
                             value: root.barData ? root.barData.volume : 0
@@ -181,6 +183,7 @@ PanelWindow {
                         DashSlider {
                             width: parent.width
                             visible: !!root.barData && root.barData.hasBacklight
+                            name: "Brightness"
                             icon: value < 34 ? "\u{f00de}" : value < 67 ? "\u{f00df}" : "\u{f00e0}"
                             value: root.barData ? root.barData.brightness : 0
                             onMoved: v => root.setBrightness(v)

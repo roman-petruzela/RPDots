@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Item {
     id: head
@@ -24,7 +25,7 @@ Item {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.alpha(Colors.surfaceContainer, 0.15) }
-            GradientStop { position: 0.55; color: Qt.alpha(Colors.surfaceContainer, 0.55) }
+            GradientStop { position: 0.45; color: Qt.alpha(Colors.surfaceContainer, 0.75) }
             GradientStop { position: 1.0; color: Qt.alpha(Colors.surfaceContainer, 0.98) }
         }
     }
@@ -38,7 +39,7 @@ Item {
             Text {
                 id: hm
                 text: Qt.formatTime(head.now, "HH:mm")
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 56
                 font.weight: Font.Light
                 color: Colors.onSurface
@@ -46,22 +47,22 @@ Item {
             Text {
                 anchors.baseline: hm.baseline
                 text: Qt.formatTime(head.now, "ss")
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Style.font
                 font.pixelSize: 18
                 color: Colors.primary
             }
         }
         Text {
             text: Qt.formatDate(head.now, "dddd d. MMMM")
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 13
+            font.family: Style.font
+            font.pixelSize: Style.body
             color: Colors.onSurface
         }
         Text {
             visible: head.subtitle !== ""
             text: head.subtitle
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 11
+            font.family: Style.font
+            font.pixelSize: Style.caption
             color: Colors.onSurfaceVariant
         }
     }

@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import "Colors.js" as Colors
+import qs
 
 Item {
     id: root
@@ -47,12 +48,26 @@ Item {
 
                 width: (root.width - 16) / 3
                 height: root.height
-                radius: 14
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: isArmed ? "Confirm " + modelData.label : modelData.label
+                Accessible.onPressAction: root.press(btn.modelData)
+                Keys.onSpacePressed: e => { if (!e.isAutoRepeat) { root.press(btn.modelData) } }
+                Keys.onReturnPressed: e => { if (!e.isAutoRepeat) { root.press(btn.modelData) } }
+                Keys.onEnterPressed: e => { if (!e.isAutoRepeat) { root.press(btn.modelData) } }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: btn.activeFocus ? 2 : 0
+                    border.color: Colors.onSurface
+                }
+                radius: Style.radiusM
                 color: isArmed ? Qt.alpha(Colors.errorColor, hover.containsMouse ? 0.32 : 0.24)
                      : hover.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
                 border.width: isArmed ? 1 : 0
                 border.color: Colors.errorColor
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { ColorAnimation { duration: Style.fast } }
 
                 Column {
                     anchors.centerIn: parent
@@ -62,15 +77,15 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: btn.isArmed ? "\u{f012c}" : btn.modelData.icon
                         font.pixelSize: 17
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         color: btn.isArmed ? Colors.errorColor : Colors.onSurface
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: btn.isArmed ? "Confirm" : btn.modelData.label
-                        font.pixelSize: 10
+                        font.pixelSize: Style.caption
                         font.weight: btn.isArmed ? Font.DemiBold : Font.Normal
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Style.font
                         color: btn.isArmed ? Colors.errorColor : Colors.onSurfaceVariant
                     }
                 }
