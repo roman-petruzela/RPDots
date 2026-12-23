@@ -1,23 +1,36 @@
-# RPDots
+<p align="center">
+  <img src=".github/assets/logo.svg" width="128" alt="RPDots">
+</p>
 
-Dotfiles for a [niri](https://github.com/YaLTeR/niri) desktop on Arch Linux and CachyOS. Colours are generated from the wallpaper with matugen; the bar, dashboard, launcher, settings, notifications, lock and login screens are built in [quickshell](https://quickshell.outfoxxed.me/).
+<h1 align="center">RPDots</h1>
 
-## Components
+<p align="center">
+  My niri dotfiles with a quickshell desktop and wallpaper-based colours.<br>
+  <sub>Arch Linux · CachyOS</sub>
+</p>
 
-| | |
-|---|---|
-| Compositor | niri |
-| Shell | quickshell |
-| Terminal | kitty |
-| Notifications | quickshell (popups and a notification centre in the dashboard) |
-| Lock screen | quickshell (swaylock-effects as a fallback) |
-| Login screen | greetd with a quickshell greeter (optional) |
-| Wallpaper | awww, mpvpaper for video |
-| Theming | matugen |
-| File managers | Thunar, yazi |
-| Shell | zsh, oh-my-zsh, powerlevel10k |
+<p align="center">
+  <img src=".github/assets/desktop.png" alt="Desktop">
+</p>
 
-## Installation
+<!-- video: drag an .mp4 into the GitHub editor and paste the URL on its own line here -->
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/picker.png" alt="Wallpaper picker"><br><p align="center">Wallpaper picker</p></td>
+    <td width="50%"><img src=".github/assets/dashboard.png" alt="Dashboard"><br><p align="center">Dashboard</p></td>
+  </tr>
+  <tr>
+    <td><img src=".github/assets/launcher.png" alt="Launcher"><br><p align="center">Launcher</p></td>
+    <td><img src=".github/assets/settings.png" alt="Settings"><br><p align="center">Settings</p></td>
+  </tr>
+  <tr>
+    <td><img src=".github/assets/lock.png" alt="Lock screen"><br><p align="center">Lock screen</p></td>
+    <td><img src=".github/assets/fetch.png" alt="Terminal"><br><p align="center">Terminal</p></td>
+  </tr>
+</table>
+
+## Install
 
 ```bash
 git clone https://github.com/roman-petruzela/RPDots ~/dotfiles
@@ -25,53 +38,36 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-Run the installer as a regular user. Choose *Install everything*: it asks all its questions up front, then runs unattended with a single sudo prompt. It performs a full system upgrade, installs the packages (AUR via paru, installed if missing), deploys the configuration to `$HOME` and backs up any file it replaces to `~/.cache/niri-rice/deploy-backup/`.
+Run it as your normal user and pick **Install everything**. Files it replaces are backed up to
+`~/.cache/niri-rice/deploy-backup/`. Later, `./install.sh update` pulls new changes and keeps your edits.
 
-`./install.sh update` pulls the repo and merges new configs without touching your edits.
+## Keys
 
-Log in with `niri-session` or through a display manager. The theme is generated on first login from the first image in `~/Pictures`, or from a default gradient.
-
-### Optional system components
-
-Offered by the installer (each can be declined):
-
-- **Password once per update**: polkit rule so `pkexec pacman` (Settings → Updates) asks once per run, not once per package. The authorization lasts 5 minutes, so a long AUR build can trigger one more prompt.
-- **Power profiles** (`rp-power`): CPU, GPU and animation profiles, switched automatically on AC plug/unplug.
-- **Login screen** (`rp-greeter`): replaces the current display manager with greetd. Revert with `~/.local/share/rp-greeter/install.sh --revert`.
-- **LightDM theme** (`rp-lightdm-sync`): offered when LightDM is installed.
-
-## Key bindings
-
-| | |
+| Keys | |
 |---|---|
-| `Mod+T` | Terminal |
-| `Mod+D` | Launcher |
-| `Mod+S` | Settings |
-| `Mod+Shift+D` | Dashboard |
-| `Mod+Shift+W` | Wallpaper and theme |
-| `Mod+Shift+E` | Session menu |
-| `Mod+Ctrl+V` | Clipboard history |
-| `Mod+E` | File manager |
-| `Mod+Q` | Close window |
-| `Mod+Shift+Q` | Force quit the focused app |
-| `Alt+Tab` | Window switcher |
-| `Mod+Tab` | Workspace switcher |
-| `Mod+O` | Overview |
-| `Mod+Shift+O` | Audio output |
-| `Mod+Shift+S` | Screenshot |
-| `Super+Alt+L` | Lock |
+| `Mod` `D` | Launcher |
+| `Mod` `T` | Terminal |
+| `Mod` `E` | Files |
+| `Mod` `S` | Settings |
+| `Mod` `Shift` `D` | Dashboard |
+| `Mod` `Shift` `W` | Wallpaper and colours |
+| `Mod` `Ctrl` `V` | Clipboard |
+| `Alt` `Tab` | Windows |
+| `Mod` `Tab` | Workspaces |
+| `Mod` `Q` | Close window |
+| `Mod` `Shift` `E` | Power menu |
 
-## Structure
+`Mod` `Shift` `/` shows them all.
 
-```
-.config/
-  niri/            compositor configuration
-  quickshell/      bar, dashboard, launcher, settings, popups
-  matugen/         colour templates
-  systemd/user/    background services
-.local/bin/        rp-* command-line backends and theming scripts
-.local/share/      GTK theme and optional system components
-install.sh
-```
+## Built with
 
-The Settings window is a front end for the `rp-*` tools in `.local/bin/`, which write the generated configuration (`settings.kdl`, `displays.kdl` and others). `rp-audio` is also available as a [standalone project](https://github.com/roman-petruzela/rp-audio).
+[niri](https://github.com/YaLTeR/niri) ·
+[quickshell](https://quickshell.outfoxxed.me/) ·
+[matugen](https://github.com/InioX/matugen) ·
+[kitty](https://sw.kovidgoyal.net/kitty/) ·
+[rp-audio](https://github.com/roman-petruzela/rp-audio)
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): use it, change it and share it for any noncommercial
+purpose.
