@@ -4,11 +4,12 @@ import Quickshell.Wayland
 import Quickshell.Services.Pam
 import QtQuick
 import "../Colors.js" as Colors
+import qs
 
 Scope {
     id: root
 
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: Style.font
     readonly property string wallpaper: Quickshell.env("HOME") + "/.local/share/wallpapers/current"
     readonly property string flag: Quickshell.env("XDG_RUNTIME_DIR") + "/rp-locked"
     readonly property string captureDir: Quickshell.env("XDG_RUNTIME_DIR") + "/rp-lock"
@@ -95,6 +96,7 @@ Scope {
             LockContent {
                 anchors.fill: parent
                 host: root
+                motion: Style.animations
                 backdrop: surface.screen ? root.captureDir + "/" + surface.screen.name + ".png" : ""
                 focus: true
             }

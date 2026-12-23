@@ -5,6 +5,8 @@ import "../Colors.js" as Colors
 
 Item {
     id: content
+    property bool motion: true
+    readonly property int k: motion ? 1 : 0
     required property var host
     property string wallpaper: Quickshell.env("HOME") + "/.local/share/wallpapers/current"
     property string backdrop: ""
@@ -133,16 +135,16 @@ Item {
                 border.color: content.host.message !== "" ? Colors.errorColor
                     : content.host.busy && !content.host.unlocking ? Qt.alpha(Colors.primary, 0.5)
                     : Colors.primary
-                Behavior on border.color { ColorAnimation { duration: 160 } }
+                Behavior on border.color { ColorAnimation { duration: 160 * content.k } }
 
                 property real shake: 0
                 transform: Translate { x: field.shake }
                 SequentialAnimation {
                     id: shakeAnim
-                    NumberAnimation { target: field; property: "shake"; to: -10; duration: 45 }
-                    NumberAnimation { target: field; property: "shake"; to: 9; duration: 70 }
-                    NumberAnimation { target: field; property: "shake"; to: -6; duration: 60 }
-                    NumberAnimation { target: field; property: "shake"; to: 0; duration: 50 }
+                    NumberAnimation { target: field; property: "shake"; to: -10; duration: 45 * content.k }
+                    NumberAnimation { target: field; property: "shake"; to: 9; duration: 70 * content.k }
+                    NumberAnimation { target: field; property: "shake"; to: -6; duration: 60 * content.k }
+                    NumberAnimation { target: field; property: "shake"; to: 0; duration: 50 * content.k }
                 }
                 Connections {
                     target: content.host
@@ -170,11 +172,11 @@ Item {
                         spacing: 7
 
                         SequentialAnimation on opacity {
-                            running: content.host.busy && !content.host.unlocking
+                            running: content.host.busy && !content.host.unlocking && content.motion
                             loops: Animation.Infinite
                             alwaysRunToEnd: true
-                            NumberAnimation { to: 0.35; duration: 420; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 1; duration: 420; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0.35; duration: 420 * content.k; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 1; duration: 420 * content.k; easing.type: Easing.InOutSine }
                         }
 
                         Repeater {
@@ -183,14 +185,14 @@ Item {
                                 width: 9; height: 9; radius: 4.5
                                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                                 color: content.host.unlocking ? Colors.primary : Colors.onSurface
-                                Behavior on color { ColorAnimation { duration: 160 } }
+                                Behavior on color { ColorAnimation { duration: 160 * content.k } }
                                 scale: 0.3
                                 Component.onCompleted: pop.start()
                                 NumberAnimation on scale {
                                     id: pop
                                     running: false
                                     to: 1
-                                    duration: 140
+                                    duration: 140 * content.k
                                     easing.type: Easing.OutBack
                                     easing.overshoot: 2.2
                                 }
@@ -296,25 +298,25 @@ Item {
     ParallelAnimation {
         id: enterAnim
         running: true
-        NumberAnimation { target: blurFx; property: "blur"; to: 1; duration: 700; easing.type: Easing.OutCubic }
-        NumberAnimation { target: shade; property: "opacity"; to: 1; duration: 600; easing.type: Easing.OutCubic }
+        NumberAnimation { target: blurFx; property: "blur"; to: 1; duration: 700 * content.k; easing.type: Easing.OutCubic }
+        NumberAnimation { target: shade; property: "opacity"; to: 1; duration: 600 * content.k; easing.type: Easing.OutCubic }
         SequentialAnimation {
-            PauseAnimation { duration: 120 }
+            PauseAnimation { duration: 120 * content.k }
             ParallelAnimation {
-                NumberAnimation { target: clockCol; property: "opacity"; to: 1; duration: 520; easing.type: Easing.OutQuint }
-                NumberAnimation { target: clockShift; property: "y"; to: 0; duration: 520; easing.type: Easing.OutQuint }
+                NumberAnimation { target: clockCol; property: "opacity"; to: 1; duration: 520 * content.k; easing.type: Easing.OutQuint }
+                NumberAnimation { target: clockShift; property: "y"; to: 0; duration: 520 * content.k; easing.type: Easing.OutQuint }
             }
         }
         SequentialAnimation {
-            PauseAnimation { duration: 240 }
+            PauseAnimation { duration: 240 * content.k }
             ParallelAnimation {
-                NumberAnimation { target: formCol; property: "opacity"; to: 1; duration: 520; easing.type: Easing.OutQuint }
-                NumberAnimation { target: formShift; property: "y"; to: 0; duration: 520; easing.type: Easing.OutQuint }
+                NumberAnimation { target: formCol; property: "opacity"; to: 1; duration: 520 * content.k; easing.type: Easing.OutQuint }
+                NumberAnimation { target: formShift; property: "y"; to: 0; duration: 520 * content.k; easing.type: Easing.OutQuint }
             }
         }
         SequentialAnimation {
-            PauseAnimation { duration: 360 }
-            NumberAnimation { target: powerRow; property: "opacity"; to: 1; duration: 420; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 360 * content.k }
+            NumberAnimation { target: powerRow; property: "opacity"; to: 1; duration: 420 * content.k; easing.type: Easing.OutCubic }
         }
     }
 
@@ -322,13 +324,13 @@ Item {
         id: exitAnim
         running: content.host.unlocking
         SequentialAnimation {
-            PauseAnimation { duration: 90 }
+            PauseAnimation { duration: 90 * content.k }
             ParallelAnimation {
-                NumberAnimation { target: ui; property: "opacity"; to: 0; duration: 240; easing.type: Easing.InCubic }
-                NumberAnimation { target: ui; property: "scale"; to: 0.97; duration: 240; easing.type: Easing.InCubic }
+                NumberAnimation { target: ui; property: "opacity"; to: 0; duration: 240 * content.k; easing.type: Easing.InCubic }
+                NumberAnimation { target: ui; property: "scale"; to: 0.97; duration: 240 * content.k; easing.type: Easing.InCubic }
             }
         }
-        NumberAnimation { target: blurFx; property: "blur"; to: 0; duration: 380; easing.type: Easing.InOutCubic }
-        NumberAnimation { target: shade; property: "opacity"; to: 0; duration: 380; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: blurFx; property: "blur"; to: 0; duration: 380 * content.k; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: shade; property: "opacity"; to: 0; duration: 380 * content.k; easing.type: Easing.InOutCubic }
     }
 }
