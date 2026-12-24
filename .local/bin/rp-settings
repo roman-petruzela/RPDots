@@ -317,8 +317,9 @@ render_kdl() {
         echo "    geometry-corner-radius ${V[niri.corner_radius]}"
         echo "    clip-to-geometry true"
         echo "}"
-        # Later rules win, so restore the larger radius of the Settings window.
+        # Later rules win, so restore the own radius of the quickshell windows.
         echo 'window-rule { match title="^RPSettings$"; geometry-corner-radius 16; }'
+        echo 'window-rule { match title="^RPLauncher$"; geometry-corner-radius 12; }'
     fi
     if [[ ${V[niri.inactive_opacity]} != 1.00 ]]; then
         echo "window-rule {"
