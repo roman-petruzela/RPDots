@@ -47,7 +47,11 @@ Item {
         return { tiles: tiles, focus: focus, width: Math.max(0, x - 2) }
     }
 
-    width: Math.max(layout.width, current ? 22 : 6) + 12
+    readonly property int minWidth: current ? 22 : 6
+    readonly property int contentWidth: layout.tiles.length ? layout.width : minWidth
+    // Even side margins, so the centered tiles don't snap half a pixel off.
+    readonly property int pillWidth: Math.max(layout.width, minWidth) + 12
+    width: pillWidth + (pillWidth - contentWidth) % 2
 
     Rectangle {
         anchors.fill: parent
@@ -57,7 +61,7 @@ Item {
 
     Item {
         anchors.centerIn: parent
-        width: Math.max(strip.layout.width, strip.current ? 22 : 6)
+        width: strip.contentWidth
         height: strip.tileHeight
 
         Rectangle {
